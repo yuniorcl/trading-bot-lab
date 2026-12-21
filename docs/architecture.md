@@ -56,6 +56,12 @@ scripts/              utilidades de bootstrap y ejecución
 ## Entidades y eventos mínimos
 MarketBar(symbol, open_at, close_at, available_at, OHLCV, feed); Quote(bid, ask, timestamp); Signal(strategy, symbol, side, evidence, decision_at); OrderIntent(client_id, purpose, side, quantity, order_type, limit/stop, TIF, strategy_version); RiskDecision; OrderUpdate(broker_order_id, status, sequence); Fill(fill_id, order_id, qty, price, commission, timestamp); Position; SessionState. Precios Decimal; cantidades unidades enteras para MVP, UTC aware. Guardar timestamps de mercado, recepción y decisión por separado.
 
+## Implementado (fase 2)
+- `domain/trading.py`: `Signal`, `OrderIntent` y `RiskDecision`. Son válidos por construcción. La dirección sale del lado (BUY o SELL) y del propósito (OPEN o CLOSE). Toda entrada lleva su stop de protección. Cada intent lleva su origen: estrategia y versión, con el `signal_id` en las entradas, o manual (trazabilidad NFR03). Los precios límite y stop deben ser múltiplos de $0.01 desde $1 y de $0.0001 por debajo.
+- `domain/orders.py`: `Order` y `Fill`. Una orden solo nace de un ALLOW. Los estados cambian según una tabla explícita, y solo un fill rellena. Por ahora se rechazan un fill que llega tras CANCELLED y un `fill_id` repetido; ambos se resuelven en la fase 5.
+- `engine/clock.py` y `engine/events.py`: un reloj virtual que solo avanza y una cola que entrega los eventos por hora y, si coinciden, en el orden en que se programaron.
+- El detalle está en los specs `trading-intents`, `order-lifecycle` y `virtual-clock`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.
+
 ## Ciclo de órdenes y posiciones
 Intent → RESERVED/REJECTED → SUBMIT_PENDING → ACK/UNKNOWN → PARTIALLY_FILLED → FILLED/CANCELLED/REJECTED/EXPIRED. Cancel/replace pueden competir con fills; aceptar fills tardíos y recalcular posición. UNKNOWN no equivale a cancelada ni permite reintento ciego. Identificador cliente persistido antes de enviar; deduplicar eventos por ID de broker, recuperar tras reinicio con snapshot y comparar reservas. Estado de posición solo se actualiza con fills confirmados o reconciliación auditada. Preparar manejo de parciales, cancelaciones y cruces de cero; rechazar reversión accidental.
 
