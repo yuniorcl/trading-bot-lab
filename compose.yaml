@@ -1,0 +1,24 @@
+# Dev containers. `lab` has network only to resolve/download dependencies;
+# `test` runs every quality gate with no network at all.
+x-lab: &lab
+  build:
+    context: .
+    dockerfile: docker/lab/Dockerfile
+  image: localhost/trading-bot-lab:dev
+  working_dir: /app
+  volumes:
+    - .:/app
+    - venv:/opt/venv
+    - uv-cache:/opt/uv-cache
+
+services:
+  lab:
+    <<: *lab
+
+  test:
+    <<: *lab
+    network_mode: none
+
+volumes:
+  venv:
+  uv-cache:

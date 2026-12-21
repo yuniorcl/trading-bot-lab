@@ -23,7 +23,8 @@ Marcar los pasos obligatorios con `(MANDATORY)` y los que ejecuta el agente con 
 El agente ejecuta y registra, sin delegar en el usuario:
 
 ```bash
-make check   # en contenedor: ruff check, ruff format --check, mypy src tests, pytest (servicio `test` sin red)
+make sync    # solo si cambian dependencias (servicio `lab`, con red)
+make check   # en contenedor: ruff check src tests, ruff format --check src tests, mypy src tests, pytest (servicio `test` sin red)
 ```
 
 Nunca se ejecutan herramientas del proyecto en el host: todo pasa por `make` y el contenedor.

@@ -3,7 +3,7 @@ Fecha: 2026-12-21. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 
 | Fase | Estado | Evidencia |
 |---|---|---|
-| 0 | IN_PROGRESS | Change `bootstrap-project` pendiente de aprobación |
+| 0 | PASS (pendiente de tu aprobación de cierre) | Change `bootstrap-project`; informe `openspec/changes/bootstrap-project/reports/2026-12-21-quality-verification.md` |
 | 1–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | DAS SIM | OUT_OF_SCOPE_PENDING_REVIEW | Pendiente proveedor |
 | Live | PROHIBIDO | No implementado |
@@ -12,3 +12,4 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 
 ## Registro
 - 2026-12-21 — Paquete GPT v0.1 importado como baseline. OpenSpec inicializado (CLI 1.4.1, esquema spec-driven). Roadmap reordenado (ADR-009). Sin código todavía.
+- 2026-12-21 — Fase 0, change `bootstrap-project`, rama `feature/bootstrap-project` (sin commit todavía). Toolchain en contenedor (podman, python:3.12-slim, uv 0.14.0); nada instalado en el host. `make check`: ruff OK, mypy strict OK, pytest 25 passed, tests sin red (guard + `network_mode: none`). Resultado: PASS. Riesgos pendientes: el guard de sockets no cubre subprocesos (revisar en fase 5). Decisión del usuario: toolchain solo en contenedor.
