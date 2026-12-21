@@ -17,6 +17,8 @@ Estimación provisional: 8–10 semanas a tiempo parcial para el laboratorio mí
 | 8 | 8–10+ | Validación walk-forward, Paper longitudinal y reportes | 3–7 |
 | Futuro | sin estimar | Evaluar LEAN y DAS SIM | ADR y autorización específica |
 
+Independencia del broker (ADR-011, ACEPTADO): nada de pago hasta tener estrategias validadas; el broker final se elige después con un ADR propio, y Paper usa una opción gratuita si hace falta.
+
 Cada fase se ejecuta como uno o varios changes de OpenSpec, listados en `docs/backlog/NN-phase.md`. No se solapan implementaciones de fases sin autorización explícita; las semanas son estimaciones, no permisos. Después de cada fase se presentan evidencia, riesgos y pendientes, y la siguiente se aprueba por separado.
 
 ## Decisiones que requieren aprobación
