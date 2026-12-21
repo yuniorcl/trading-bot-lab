@@ -344,3 +344,36 @@ def test_should_leave_store_untouched_when_loading(
     )
 
     assert _snapshot(store) == before
+
+
+# --- Path safety ---------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("feed", ["../../escape", "SIP/x", ".."])
+def test_should_refuse_ingest_without_writing_when_feed_is_not_a_safe_name(
+    tmp_path: Path, calendar: UsEquityCalendar, feed: str
+) -> None:
+    row = csv_row(synthetic_bar(open_at=FRI_0930)).replace(",SYNTHETIC", f",{feed}")
+    csv_path = write_csv(tmp_path, [row])
+    store = tmp_path / "deep" / "store"
+
+    with pytest.raises(StoreError, match="feed"):
+        ingest_csv(csv_path, store, calendar=calendar)
+
+    assert not any(path.suffix == ".parquet" for path in tmp_path.rglob("*"))
+
+
+@pytest.mark.parametrize(("symbol", "feed"), [("TEST", "../SYNTHETIC"), ("../TEST", "SYNTHETIC")])
+def test_should_refuse_loading_when_symbol_or_feed_is_not_a_safe_name(
+    tmp_path: Path, calendar: UsEquityCalendar, symbol: str, feed: str
+) -> None:
+    with pytest.raises(StoreError):
+        load_bars(
+            tmp_path,
+            symbol=symbol,
+            timeframe=Timeframe.ONE_MINUTE,
+            feed=feed,
+            first_day=date(2026, 3, 6),
+            last_day=date(2026, 3, 6),
+            calendar=calendar,
+        )

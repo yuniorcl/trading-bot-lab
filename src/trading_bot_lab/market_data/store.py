@@ -11,6 +11,7 @@ Identical data is a no-op. Loading verifies each Parquet hash against its manife
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 from collections.abc import Sequence
@@ -21,7 +22,7 @@ from pathlib import Path
 
 import duckdb
 
-from trading_bot_lab.domain.market_bar import MarketBar, Timeframe
+from trading_bot_lab.domain.market_bar import SYMBOL_PATTERN, MarketBar, Timeframe
 from trading_bot_lab.market_data.calendar import NEW_YORK, UsEquityCalendar
 from trading_bot_lab.market_data.coverage import DayCoverage
 from trading_bot_lab.market_data.csv_import import CANONICAL_FORMAT, import_bar_csv
@@ -32,6 +33,7 @@ MANIFEST_FILE = "manifest.json"
 PRICE_SCALE = 8
 _PRICE_QUANTUM = Decimal(1).scaleb(-PRICE_SCALE)
 _PRICE_LIMIT = Decimal(10) ** (20 - PRICE_SCALE)  # DECIMAL(20,8): 12 integer digits
+_FEED_PATTERN = re.compile(r"[A-Z0-9][A-Z0-9_\-]*")
 _COLUMNS = (
     "symbol VARCHAR, timeframe VARCHAR, open_at TIMESTAMPTZ, close_at TIMESTAMPTZ, "
     "available_at TIMESTAMPTZ, open DECIMAL(20,8), high DECIMAL(20,8), low DECIMAL(20,8), "
@@ -49,6 +51,13 @@ class PartitionKey:
     timeframe: Timeframe
     symbol: str
     trading_day: date
+
+    def __post_init__(self) -> None:
+        # Feed and symbol become directory names: refuse anything that could leave the store.
+        if not _FEED_PATTERN.fullmatch(self.feed):
+            raise StoreError(f"feed {self.feed!r} is not a safe partition name (A-Z, 0-9, _ or -)")
+        if not SYMBOL_PATTERN.fullmatch(self.symbol):
+            raise StoreError(f"symbol {self.symbol!r} is not a valid partition name")
 
     @property
     def relative_path(self) -> Path:
@@ -91,7 +100,7 @@ def ingest_csv(
     for bar in result.bars:
         _require_representable(bar)
 
-    groups: dict[PartitionKey, list[MarketBar]] = {}
+    groups: dict[PartitionKey, list[MarketBar]] = {}  # keys validate feed/symbol before IO
     for bar in result.bars:
         groups.setdefault(_key(bar), []).append(bar)
     coverage = {(day.symbol, day.trading_day): day for day in result.report.days}

@@ -48,5 +48,11 @@ Lectura `load_bars(CSBR, 1m, SIP, 2026-12-18..2026-12-21)`: 14 velas, iguales a 
 ## Trazabilidad
 Los 14 escenarios de `bar-store` y `bar-aggregation` tienen test en `test_store.py`, `test_aggregation.py` y `test_store_cli.py`. Sin mocks; DuckDB y Parquet reales en `tmp_path`.
 
+## Verify (`/opsx:verify`)
+
+- Completitud: todas las tareas; 5 + 1 requisitos y 14 escenarios con test.
+- WARNING corregido: `feed` (solo «no vacío» en `MarketBar`) y `symbol` se usan como nombres de carpeta; un CSV con `feed=../../x` escribía fuera del store, y `load_bars` aceptaba rutas manipuladas. `PartitionKey` valida ahora `feed` (`[A-Z0-9][A-Z0-9_-]*`) y `symbol` (patrón de `MarketBar`). Rojo: 5 failed / 202 passed. Verde: `make check` OK, 207 passed.
+- SUGGESTION (no aplicada): si el proceso muere a mitad de mover particiones nuevas, puede quedar parte movida y un `.staging-*`; con un único escritor y sin conflicto, reingestar completa el resto como `unchanged`/`new`.
+
 ## Resultado
 PASS.
