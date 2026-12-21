@@ -44,6 +44,26 @@ Funciona sin red y hace lo siguiente:
 
 El commit lo pone `make` (con `-dirty` si hay cambios sin commitear). La huella del dataset cubre las velas y la watchlist. Si el informe ya existe, no escribe nada (exit 1).
 
+## Replay (`make replay`)
+```
+make replay WATCHLIST=data/watchlists/<archivo>.csv STRATEGY=config/strategies/lower-high-short.yaml [BOT=on|off]
+```
+Funciona sin red y en interactivo. Usa el mismo motor que `make backtest` y, entre un comando y otro, el tiempo no avanza.
+
+| Comando | Qué hace |
+|---|---|
+| `n [k]` | Avanza k velas (1 si no se indica) |
+| `until HH:MM` | Avanza hasta esa hora ET |
+| `end` | Avanza hasta el final de los datos |
+| `long QTY STOP [SYM]` / `short QTY STOP [SYM]` | Entrada manual: pasa por el riesgo, se llena en la vela siguiente y lleva las salidas de la configuración de la estrategia |
+| `flat [SYM]` | Cancela las salidas y la entrada vivas y cierra a mercado |
+| `status` | Muestra la vista actual |
+| `save RUN` | Escribe el informe en `reports/replays/RUN/` |
+| `quit` | Sale |
+
+- Cada vista empieza con `SIMULACIÓN` y muestra la vela actual, el VWAP, las posiciones, las órdenes vivas, el P&L y lo ocurrido desde la vista anterior (decisiones de riesgo y fills).
+- `BOT=off` desactiva el bot y deja solo las entradas manuales.
+
 ## TradingView
 Usar Pine Script y Strategy Tester para hipótesis técnicas, Bar Replay para revisar ejemplos. Registrar símbolo/fecha, feed, timeframe, sesión, settings, comisiones, indicadores y versión Pine. Comparar señales con Python con barras equivalentes; explicar diferencias de VWAP, timezone, volumen, fills. No depender de webhooks ni de exportación masiva. Verificar plan y capacidades reales si se plantea una integración.
 
