@@ -14,6 +14,15 @@ Formato propio del lab, independiente del proveedor (ADR-010). Cada fuente (Alpa
 - Archivo rechazado entero (código 1) por cabecera, codificación, archivo vacío o timeframes mezclados. Fila a cuarentena (código 2), nunca reparada: valor inválido, invariante de `MarketBar`, duplicado (exacto: se conserva el primero; en conflicto: todas), fuera de 04:00–20:00 ET de un día de mercado o fuera de la cobertura del calendario.
 - `make import-csv FILE=<csv> OUT=<dir>` escribe `report.json` (determinista: SHA-256 del archivo, contadores, feeds, cobertura y huecos de sesión regular por símbolo y día) y `quarantine.csv` (`line,reason,raw`). No sobrescribe. Un hueco es un dato ausente, no un halt.
 
+## Store histórico (`bar-store/1`)
+Parquet normalizado, consultado con DuckDB (ADR-003). El raw no se duplica: siguen siendo las páginas JSON de Alpaca y el CSV canónico.
+
+- `make store-bars CSV=data/canonical/<nombre>/<nombre>.csv [STORE=data/store]` (sin red): valida el CSV con el importador y guarda las velas válidas en `data/store/bars/feed=<FEED>/timeframe=<TF>/symbol=<SYM>/date=<día NY>/` con `bars.parquet` y `manifest.json` (archivo de origen y SHA-256, SHA-256 del Parquet, filas, retraso de disponibilidad, cobertura del día y filas en cuarentena de la importación).
+- Precios `DECIMAL(20,8)`: un precio con más de 8 decimales se rechaza (DuckDB redondearía en silencio, así que se comprueba antes de escribir). Volumen `BIGINT`, instantes en UTC.
+- Particiones inmutables: reingestar los mismos datos no cambia nada; datos distintos para una partición existente rechazan la ingesta completa antes de escribir.
+- `load_bars(...)` lee en solo lectura, verifica el hash de cada partición, informa de los días de mercado sin partición y devuelve una huella del dataset (SHA-256 de las particiones usadas) para el `RunManifest` del backtest.
+- 5m: `aggregate_to_five_minutes(bars_1m, data_end=...)` al leer; bloques alineados al reloj, disponibles al cerrar el bloque, sin emitir bloques posteriores a `data_end` ni rellenar minutos sin operaciones.
+
 ## TradingView
 Usar Pine Script y Strategy Tester para hipótesis técnicas, Bar Replay para revisar ejemplos. Registrar símbolo/fecha, feed, timeframe, sesión, settings, comisiones, indicadores y versión Pine. Comparar señales con Python con barras equivalentes; explicar diferencias de VWAP, timezone, volumen, fills. No depender de webhooks ni de exportación masiva. Verificar plan y capacidades reales si se plantea una integración.
 

@@ -4,7 +4,7 @@ COMPOSE ?= $(CONTAINER) compose
 ONLINE = $(COMPOSE) run --rm lab
 OFFLINE = $(COMPOSE) run --rm test uv run --no-sync
 
-.PHONY: build lock sync lint format format-check typecheck test check shell import-csv fetch-bars convert-bars
+.PHONY: build lock sync lint format format-check typecheck test check shell import-csv fetch-bars convert-bars store-bars
 
 build: ## Build the dev image
 	$(COMPOSE) build lab
@@ -43,6 +43,10 @@ fetch-bars: ## Download Alpaca bars (NETWORK): make fetch-bars SYMBOLS=ABCD STAR
 
 convert-bars: ## Convert a raw Alpaca download to bar-csv/1 + report (no network): make convert-bars RAW=... OUT=...
 	$(OFFLINE) python -m trading_bot_lab.market_data.alpaca convert --raw "$(RAW)" --out "$(OUT)"
+
+store-bars: ## Store a canonical bar CSV as Parquet partitions (no network): make store-bars CSV=... [STORE=data/store]
+	@test -n "$(CSV)" || (echo "usage: make store-bars CSV=<canonical csv> [STORE=data/store]" && exit 1)
+	$(OFFLINE) python -m trading_bot_lab.market_data.store_cli ingest "$(CSV)" --store "$(or $(STORE),data/store)"
 
 shell: ## Interactive shell in the dev container
 	$(ONLINE) bash

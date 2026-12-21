@@ -15,6 +15,7 @@ make CONTAINER=docker check   # si usas Docker en lugar de podman
 make import-csv FILE=data/... OUT=reports/...   # valida un CSV canónico de velas (sin red)
 make fetch-bars SYMBOLS=... START=...Z END=...Z OUT=data/raw/alpaca/...   # descarga Alpaca (red + .env)
 make convert-bars RAW=data/raw/alpaca/... OUT=data/canonical/...         # raw -> CSV canónico + informe
+make store-bars CSV=data/canonical/.../....csv                           # CSV canónico -> store Parquet (sin red)
 ```
 
 El formato del CSV canónico está en `docs/data-and-execution.md`.
