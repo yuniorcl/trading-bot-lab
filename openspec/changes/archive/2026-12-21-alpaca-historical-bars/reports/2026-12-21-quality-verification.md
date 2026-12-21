@@ -56,5 +56,11 @@ csbr-2026-12-18.csv: 14 bars, 0 quarantined, 1 symbol-days
 - SIP incluye precios con 4 decimales (p. ej. 5.6527, impresiones sub-penny); se conservan exactos.
 - Búsqueda de los valores reales de las claves en raw y salidas: ninguna coincidencia.
 
+## Verify (`/opsx:verify`)
+
+- Completitud: 22/22 tareas; 9 requisitos y 18 escenarios con test.
+- WARNING corregido: `UrllibTransport` solo convertía `URLError`/`TimeoutError` en `TransportError`; un corte durante la lectura (`http.client.RemoteDisconnected`, `IncompleteRead`, `ConnectionResetError`) escapaba sin reintento ni manifiesto, contra «5xx and network errors SHALL retry». Rojo: 3 failed / 171 passed (tests con `urlopen` sustituido, sin red). Verde capturando `OSError` y `http.client.HTTPException`: `make check` OK, 174 passed.
+- SUGGESTION (no aplicada): el converter confía en las rutas `file` del manifiesto propio; si algún día se importan manifiestos ajenos, validar que no salgan del directorio raw.
+
 ## Resultado
 PASS. Primera descarga real completada (CSBR 2026-12-18).

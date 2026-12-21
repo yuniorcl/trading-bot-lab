@@ -9,7 +9,7 @@
 |---|---|---|
 | `market-bar-contract` | Contrato Bar (UTC, available_at, OHLCV Decimal), calendario ET con DST, fixtures sintéticos etiquetados | ARCHIVED |
 | `csv-import-validation` | Importador y validador del CSV canónico del lab, cuarentena, reporte de cobertura y gaps | ARCHIVED |
-| `alpaca-historical-bars` | Descarga de velas 1m de Alpaca Market Data (raw inmutable + CSV canónico), feed declarado; tests con respuestas simuladas (ADR-010) | IMPLEMENTED (pendiente verify/archive) |
+| `alpaca-historical-bars` | Descarga de velas 1m de Alpaca Market Data (raw inmutable + CSV canónico), feed declarado; tests con respuestas simuladas (ADR-010) | ARCHIVED |
 | `historical-store` | Parquet raw/normalizado, manifest con hash, agregación 5m sin vela parcial, DuckDB de solo lectura | PROPOSED |
 | `watchlist-universe` | Watchlist point-in-time con timestamp de selección | PROPOSED |
 

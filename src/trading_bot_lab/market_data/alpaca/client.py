@@ -1,5 +1,6 @@
 """Credentials, request building and the HTTP transport port for Alpaca historical bars."""
 
+import http.client
 import urllib.error
 import urllib.request
 from collections.abc import Mapping
@@ -91,8 +92,10 @@ class UrllibTransport:
                 headers={key.lower(): value for key, value in error.headers.items()},
                 body=error.read(),
             )
-        except (urllib.error.URLError, TimeoutError) as error:
-            raise TransportError(f"request failed: {error}") from error
+        except (OSError, http.client.HTTPException) as error:
+            # URLError, timeouts and resets are OSError; a connection dropped while reading
+            # raises http.client errors. All of them are retried as transport failures.
+            raise TransportError(f"request failed: {type(error).__name__}: {error}") from error
 
 
 @dataclass(frozen=True, slots=True)

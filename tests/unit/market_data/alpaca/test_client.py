@@ -1,4 +1,10 @@
+import http.client
+import io
+import urllib.error
+import urllib.request
+from collections.abc import Callable
 from datetime import UTC, datetime
+from email.message import Message
 
 import pytest
 
@@ -9,6 +15,8 @@ from trading_bot_lab.market_data.alpaca.client import (
     BarRequest,
     CredentialsError,
     InvalidRequestError,
+    TransportError,
+    UrllibTransport,
     credentials_from_env,
 )
 
@@ -81,3 +89,46 @@ def test_should_refuse_request_when_parameters_are_invalid(
 ) -> None:
     with pytest.raises(InvalidRequestError, match=fragment):
         BarRequest(symbols=symbols, timeframe=Timeframe.ONE_MINUTE, start=start, end=end)
+
+
+# --- UrllibTransport (urlopen replaced: no network) ---------------------------------------
+
+
+def _raise(error: BaseException) -> Callable[..., object]:
+    def fake_urlopen(*_args: object, **_kwargs: object) -> object:
+        raise error
+
+    return fake_urlopen
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        http.client.RemoteDisconnected("closed"),
+        http.client.IncompleteRead(b"partial"),
+        ConnectionResetError("reset"),
+        urllib.error.URLError("dns"),
+        TimeoutError("slow"),
+    ],
+    ids=["remote-disconnected", "incomplete-read", "connection-reset", "url-error", "timeout"],
+)
+def test_should_raise_transport_error_when_connection_fails(
+    monkeypatch: pytest.MonkeyPatch, error: BaseException
+) -> None:
+    monkeypatch.setattr(urllib.request, "urlopen", _raise(error))
+
+    with pytest.raises(TransportError):
+        UrllibTransport().get("https://data.alpaca.markets/v2/stocks/bars", {})
+
+
+def test_should_return_status_and_body_when_server_answers_with_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    error = urllib.error.HTTPError(
+        "https://x", 403, "Forbidden", Message(), io.BytesIO(b'{"message":"plan"}')
+    )
+    monkeypatch.setattr(urllib.request, "urlopen", _raise(error))
+
+    response = UrllibTransport().get("https://data.alpaca.markets/v2/stocks/bars", {})
+
+    assert (response.status, response.body) == (403, b'{"message":"plan"}')
