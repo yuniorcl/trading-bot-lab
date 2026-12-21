@@ -18,6 +18,28 @@ Comisión 0,005 $/acción con mínimo de 1,00 $ por orden; tasas regulatorias 0,
 ## Risk Manager Hybrid (P0)
 Armar plan por símbolo: stop absoluto, objetivos en R, cantidad máxima, salida temporal y condiciones de ownership. Tras fill parcial recalcular cantidades y riesgo; ajustar órdenes de salida sin exceder posición restante; si broker no soporta OCO/stop, bloquear o usar mecanismo simulado explícito. Ejemplo investigativo: parcial 50% a 1R y restante a 2R; breakeven opcional solo tras fill del parcial, definido neto de coste o precio de entrada según versión. No asumir simultaneidad de fills. Permitir handoff al humano tras cancelar/reconciliar las órdenes que deja el bot.
 
+## Lower High SHORT v0.1.0 (reglas aprobadas por el usuario el 2026-12-22)
+Velas de 1 minuto, solo sesión regular, solo velas ya cerradas. Estado: DRAFT (hipótesis no validada).
+- **Swing high:** máximo estrictamente superior al de las 2 velas anteriores y las 2 posteriores. Se confirma al cerrar la 2.ª vela posterior; un empate no cuenta.
+- **Setup:** el último swing confirmado (H2) es más bajo que el anterior (H1). El soporte es el mínimo de las velas entre ambos.
+- **Entrada:** la primera vela posterior a la confirmación de H2 que cierra bajo el soporte genera un SELL a mercado, que se llena en la apertura de la vela siguiente.
+- **Anulación:** si antes de esa vela el precio llega a H2 + 0,01, el setup se descarta.
+- **Filtros en la vela de entrada:**
+  - precio entre 0,50 y 8 $;
+  - por debajo del VWAP de la sesión;
+  - entre las 09:35 y las 15:30 ET;
+  - el símbolo está en la watchlist y ya estaba seleccionado a esa hora;
+  - un solo trade por símbolo y día.
+- **Gap ≥ 20 % y float ≤ 20M:** los aplica la selección de la watchlist; la estrategia no los calcula.
+- **Salida:**
+  - stop en H2 + 0,01;
+  - 50 % a 1R y 50 % a 2R;
+  - breakeven tras el primer objetivo;
+  - salida forzosa a las 15:45 ET.
+
+  El riesgo decide la cantidad.
+- **Parámetros:** `config/strategies/lower-high-short.yaml`, validado y versionado.
+
 ## Catálogo de hipótesis
 | Estrategia | Prioridad | Hipótesis | Invalidación inicial |
 |---|---|---|---|

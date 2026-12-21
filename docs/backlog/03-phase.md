@@ -11,7 +11,7 @@
 | `fill-model` | Cuándo y a qué precio se llena una orden sobre velas cerradas; intrabar conservador; participación máxima del 10 % | ARCHIVED |
 | `backtest-runner` | Simulación histórica con el mismo dominio; sin ejecución anticipada; gaps/halts sin fills ficticios; stop adjunto y salidas híbridas | ARCHIVED |
 | `backtest-metrics-report` | Métricas net/gross, PF, drawdown, expectancy, MAE/MFE; RunManifest; CSV/JSON/MD | ARCHIVED |
-| `first-strategy-hypothesis` | Lower High SHORT o First Pullback LONG con especificación inequívoca y versión | PROPOSED |
+| `first-strategy-hypothesis` | Lower High SHORT v0.1.0 con especificación inequívoca y versión; `make backtest` | IMPLEMENTED (pendiente verify/archive) |
 
 Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
 

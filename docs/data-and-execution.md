@@ -32,6 +32,18 @@ Registro del universo: qué símbolo-día se seleccionó, cuándo y por qué fue
 - `make check-watchlist FILE=data/watchlists/<archivo>.csv` (sin red): resumen y hash, o la lista de problemas (exit 1).
 - No calcula filtros de estrategia (precio, gap, volumen relativo) ni gestiona renombres o splits.
 
+## Backtest (`make backtest`)
+```
+make backtest RUN=<id> WATCHLIST=data/watchlists/<archivo>.csv STRATEGY=config/strategies/lower-high-short.yaml [STORE=data/store] [OUT=reports/backtests]
+```
+Funciona sin red y hace lo siguiente:
+- carga la configuración del lab, la de la estrategia y la watchlist;
+- lee las velas de 1 minuto SIP guardadas de cada símbolo y día de la watchlist; los días que faltan los informa y los salta;
+- ejecuta el backtest con los límites de riesgo y los costes de `config/`;
+- escribe el informe en `OUT/<RUN>/`.
+
+El commit lo pone `make` (con `-dirty` si hay cambios sin commitear). La huella del dataset cubre las velas y la watchlist. Si el informe ya existe, no escribe nada (exit 1).
+
 ## TradingView
 Usar Pine Script y Strategy Tester para hipótesis técnicas, Bar Replay para revisar ejemplos. Registrar símbolo/fecha, feed, timeframe, sesión, settings, comisiones, indicadores y versión Pine. Comparar señales con Python con barras equivalentes; explicar diferencias de VWAP, timezone, volumen, fills. No depender de webhooks ni de exportación masiva. Verificar plan y capacidades reales si se plantea una integración.
 

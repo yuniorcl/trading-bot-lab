@@ -52,5 +52,10 @@ check-watchlist: ## Validate a point-in-time watchlist (no network): make check-
 	@test -n "$(FILE)" || (echo "usage: make check-watchlist FILE=<watchlist csv>" && exit 1)
 	$(OFFLINE) python -m trading_bot_lab.market_data.watchlist_cli "$(FILE)"
 
+backtest: ## Run a strategy on stored bars (no network): make backtest RUN=<id> WATCHLIST=data/watchlists/... STRATEGY=config/strategies/... [STORE=data/store] [OUT=reports/backtests]
+	@test -n "$(RUN)" -a -n "$(WATCHLIST)" -a -n "$(STRATEGY)" || (echo "usage: make backtest RUN=<id> WATCHLIST=<csv> STRATEGY=<yaml>" && exit 1)
+	$(OFFLINE) python -m trading_bot_lab.backtest --run-id "$(RUN)" --watchlist "$(WATCHLIST)" --strategy "$(STRATEGY)" \
+		--store "$(or $(STORE),data/store)" --out "$(or $(OUT),reports/backtests)" --commit "$$(git rev-parse --short HEAD)$$(git diff --quiet HEAD || echo -dirty)"
+
 shell: ## Interactive shell in the dev container
 	$(ONLINE) bash
