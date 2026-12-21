@@ -73,6 +73,7 @@ class BacktestResult:
     equity: tuple[EquityPoint, ...]
     final_snapshot: RiskSnapshot
     skipped_bars: int
+    entries_proposed: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +142,7 @@ class _Run:
             equity=tuple(self._equity),
             final_snapshot=ledger.snapshot(data_stale=False),
             skipped_bars=self._skipped,
+            entries_proposed=self._signals,
         )
 
     def _process(self, bar: MarketBar) -> None:

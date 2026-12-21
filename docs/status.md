@@ -6,7 +6,7 @@ Fecha: 2026-12-22. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 | 0 | PASS — cerrada 2026-12-21 | Change archivado `openspec/changes/archive/2026-12-21-bootstrap-project/` (informe en `reports/`); specs `project-config` y `environment-guard` |
 | 1 | PASS — cerrada 2026-12-21 | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); `alpaca-historical-bars` archivado (PASS, primera descarga real OK); `historical-store` archivado (PASS); `watchlist-universe` archivado (PASS) |
 | 2 | PASS — cerrada 2026-12-21 | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS); `simulated-execution-ledger` archivado (PASS); `hybrid-risk-manager-rule` archivado (PASS) |
-| 3 | IN_PROGRESS | `cost-model` archivado (PASS); `fill-model` archivado (PASS); `backtest-runner` archivado (PASS) |
+| 3 | IN_PROGRESS | `cost-model` archivado (PASS); `fill-model` archivado (PASS); `backtest-runner` archivado (PASS); `backtest-metrics-report` implementado (PASS, pendiente verify/archive) |
 | 4–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | Broker | OUT_OF_SCOPE | Independencia del broker; se elige tras validar (ADR-011) |
 | Live | PROHIBIDO | No implementado |
@@ -45,3 +45,4 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 - 2026-12-22 — `fill-model`: commit 3aa824a; verify sin problemas críticos ni avisos; archivado en `openspec/changes/archive/2026-12-21-fill-model/` (fecha que asigna el CLI); spec `fill-model` añadido.
 - 2026-12-22 — Change `backtest-runner`, rama `feature/backtest-runner`. El usuario aprueba D2 (dos precios de valoración), D3 (stop adjunto en la vela de entrada) y D5 (cambio de día). `make check`: ruff OK, mypy strict OK, pytest 792 passed; 6 mutaciones detectadas, 2 de ellas tras añadir tests. PASS.
 - 2026-12-22 — `backtest-runner`: commit 3a6649d; verify sin problemas críticos ni avisos; archivado en `openspec/changes/archive/2026-12-21-backtest-runner/` (fecha que asigna el CLI); spec `backtest-runner` añadido.
+- 2026-12-22 — Change `backtest-metrics-report`, rama `feature/backtest-metrics-report`. El usuario aprueba D1 (trade de plano a plano), D2 (R con el stop declarado, sin costes) y D3 (MAE/MFE con velas). `make check`: ruff OK, mypy strict OK, pytest 809 passed; 6/6 mutaciones detectadas. PASS.
