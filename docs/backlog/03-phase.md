@@ -7,7 +7,7 @@
 ## Changes OpenSpec previstos
 | Change | Alcance | Estado |
 |---|---|---|
-| `cost-model` | Costes aprobados como hipótesis, locate del 1 % y shorts desbloqueados en modo exploratorio; coste desconocido sigue bloqueando | IMPLEMENTED (pendiente verify/archive) |
+| `cost-model` | Costes aprobados como hipótesis, locate del 1 % y shorts desbloqueados en modo exploratorio; coste desconocido sigue bloqueando | ARCHIVED |
 | `fill-model` | Cuándo y a qué precio se llena una orden sobre velas cerradas; intrabar conservador; participación máxima | PROPOSED |
 | `backtest-runner` | Simulación histórica con el mismo dominio; sin ejecución anticipada; gaps/halts sin fills ficticios | PROPOSED |
 | `backtest-metrics-report` | Métricas net/gross, PF, drawdown, expectancy, MAE/MFE; RunManifest; CSV/JSON/MD | PROPOSED |
