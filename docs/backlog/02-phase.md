@@ -2,7 +2,7 @@
 
 **Objetivo:** Núcleo determinista y sin IO: modelos, reloj virtual, estrategia, riesgo y ledger en memoria.
 
-**Estado:** IN_PROGRESS (aprobada por el usuario el 2026-12-21). El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
+**Estado:** PASS — cerrada 2026-12-21 con aprobación del usuario. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
 ## Changes OpenSpec previstos
 | Change | Alcance | Estado |
@@ -22,10 +22,14 @@ Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
 - T2.5 Risk Manager híbrido como regla pura.
 
 ## Cierre de fase
-- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
-- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
-- [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
-- [ ] No iniciar la fase siguiente sin nuevo permiso.
+- [x] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados: los 4.
+- [x] Informes de calidad con evidencia real en cada change; en `main`, ruff OK, mypy strict OK (91 archivos), pytest 705 passed, `openspec validate --specs --strict` 19/19.
+- [x] Sin secretos (comprobado antes de cada commit), sin red en tests, sin adaptador live, sin cambios fuera de alcance.
+- [x] `docs/status.md` y ADR actualizados (ADR-011 aceptado); el usuario aprueba el cierre el 2026-12-21.
+- [x] No se inicia la fase 3 sin nuevo permiso.
+
+**Limitaciones que se heredan:**
+- Todo el estado vive en memoria. La persistencia del bloqueo diario y del progreso de los planes de salida queda para la fase 5.
+- Los costes siguen en `null`, así que el riesgo rechaza cualquier entrada hasta tener el modelo de costes de la fase 3.
 
 Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.

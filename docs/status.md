@@ -5,7 +5,7 @@ Fecha: 2026-12-21. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 |---|---|---|
 | 0 | PASS — cerrada 2026-12-21 | Change archivado `openspec/changes/archive/2026-12-21-bootstrap-project/` (informe en `reports/`); specs `project-config` y `environment-guard` |
 | 1 | PASS — cerrada 2026-12-21 | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); `alpaca-historical-bars` archivado (PASS, primera descarga real OK); `historical-store` archivado (PASS); `watchlist-universe` archivado (PASS) |
-| 2 | IN_PROGRESS | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS); `simulated-execution-ledger` archivado (PASS); `hybrid-risk-manager-rule` archivado (PASS) |
+| 2 | PASS — cerrada 2026-12-21 | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS); `simulated-execution-ledger` archivado (PASS); `hybrid-risk-manager-rule` archivado (PASS) |
 | 3–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | DAS SIM | OUT_OF_SCOPE_PENDING_REVIEW | Pendiente proveedor |
 | Live | PROHIBIDO | No implementado |
@@ -37,3 +37,4 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 - 2026-12-21 — ADR-011 (ACEPTADO): independencia del broker y nada de pago hasta validar. Corrige un primer borrador centrado en ZIMTRA/DAS.
 - 2026-12-21 — Change `hybrid-risk-manager-rule`, rama `feature/hybrid-risk-manager-rule`. El usuario aprueba D1, D2/D3, D4 y D7. `make check`: ruff OK, mypy strict OK, pytest 705 passed (incluye 80 caminos aleatorios con semilla fija); 6 mutaciones detectadas y 1 mutación equivalente documentada. PASS.
 - 2026-12-21 — `hybrid-risk-manager-rule`: commit 72e4759; verify sin problemas críticos ni avisos; archivado en `openspec/changes/archive/2026-12-21-hybrid-risk-manager-rule/`; spec `hybrid-exit-rule` añadido. Los 4 changes de la fase 2 están archivados; el cierre de la fase está pendiente de aprobación del usuario.
+- 2026-12-21 — Fase 2 cerrada como PASS con aprobación del usuario. Evidencia: 4 changes archivados con informe; en `main`, ruff, mypy strict y 705 tests en verde; 19 specs válidos. La fase 3 no empieza sin nuevo permiso.
