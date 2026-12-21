@@ -90,7 +90,7 @@ def test_should_reject_cost_estimate_when_a_required_value_is_invalid(
         "min_commission_per_order": Decimal("1.00"),
         "adverse_slippage_bps": Decimal("10"),
         "regulatory_fee_per_share_sold": Decimal("0.0002"),
-        "locate_cost_per_share": None,
+        "locate_cost_bps": None,
         field: value,
     }
 
@@ -99,7 +99,7 @@ def test_should_reject_cost_estimate_when_a_required_value_is_invalid(
 
 
 def test_should_allow_unknown_locate_cost() -> None:
-    assert ASSUMED_COSTS.locate_cost_per_share is None
+    assert ASSUMED_COSTS.locate_cost_bps is None
 
 
 # --- Snapshot -----------------------------------------------------------------------------

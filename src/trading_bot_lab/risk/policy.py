@@ -9,6 +9,7 @@ from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
+from trading_bot_lab.config.models import ShortAssumptions
 from trading_bot_lab.domain.trading import (
     Decision,
     Direction,
@@ -29,6 +30,13 @@ class ShortAvailability(StrEnum):
     AVAILABLE = "AVAILABLE"
     UNAVAILABLE = "UNAVAILABLE"
     UNKNOWN = "UNKNOWN"
+
+
+def short_availability(short: ShortAssumptions) -> ShortAvailability:
+    """AVAILABLE only under the explicit, exploratory assumption of unlimited locates (D6)."""
+    return (
+        ShortAvailability.AVAILABLE if short.assume_unlimited_locates else ShortAvailability.UNKNOWN
+    )
 
 
 class BindingCap(StrEnum):
@@ -150,7 +158,7 @@ class RiskPolicy:
         if intent.direction is Direction.SHORT:
             if short_availability is not ShortAvailability.AVAILABLE:
                 reasons.append(f"short availability is {short_availability}")
-            if costs is not None and costs.locate_cost_per_share is None:
+            if costs is not None and costs.locate_cost_bps is None:
                 reasons.append("locate cost is unknown")
         return reasons
 
@@ -168,8 +176,8 @@ class RiskPolicy:
             + 2 * costs.commission_per_share
             + costs.regulatory_fee_per_share_sold
         )
-        if intent.direction is Direction.SHORT and costs.locate_cost_per_share is not None:
-            per_share += costs.locate_cost_per_share
+        if intent.direction is Direction.SHORT:
+            per_share += costs.locate(entry_price)
         fixed = 2 * costs.min_commission_per_order
         room = limits.daily_loss_limit - committed_loss(snapshot, costs)
         budget = min(limits.max_risk_per_trade, room)

@@ -48,10 +48,61 @@ def test_should_load_valid_settings_when_yaml_matches_schema() -> None:
     assert config.backtest.seed == 42
 
 
-def test_should_keep_none_when_backtest_cost_is_unknown() -> None:
-    config = load_lab_config(REPOSITORY_CONFIG_DIR)
+def test_should_keep_none_when_backtest_cost_is_unknown(config_dir: Path) -> None:
+    _set(config_dir, "backtest.yaml", "costs.commission_per_share", None)
+
+    config = load_lab_config(config_dir)
 
     assert config.backtest.costs.commission_per_share is None
+
+
+def test_should_load_the_approved_hypothesis_costs() -> None:
+    costs = load_lab_config(REPOSITORY_CONFIG_DIR).backtest.costs
+
+    assert costs.basis == "hypothesis"
+    assert costs.commission_per_share == Decimal("0.005")
+    assert costs.min_commission_per_order == Decimal("1.00")
+    assert costs.regulatory_fee_per_share_sold == Decimal("0.0003")
+    assert costs.spread_estimate_bps == Decimal("40")
+    assert costs.adverse_slippage_bps == Decimal("10")
+    assert costs.locate_cost_bps == Decimal("100")
+
+
+def test_should_load_assumed_locates_in_an_exploratory_configuration() -> None:
+    backtest = load_lab_config(REPOSITORY_CONFIG_DIR).backtest
+
+    assert backtest.short.assume_unlimited_locates
+    assert backtest.exploratory_scenarios_enabled
+
+
+@pytest.mark.parametrize("value", [None, "validated", "HYPOTHESIS"])
+def test_should_reject_costs_without_a_valid_basis(config_dir: Path, value: object) -> None:
+    _set(config_dir, "backtest.yaml", "costs.basis", value)
+
+    assert "basis" in str(_load_error(config_dir))
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("regulatory_fees_model", "sec_finra"), ("locate_cost_per_share", "0.01")],
+)
+def test_should_reject_the_old_cost_fields(config_dir: Path, field: str, value: str) -> None:
+    _set(config_dir, "backtest.yaml", f"costs.{field}", value)
+
+    assert field in str(_load_error(config_dir))
+
+
+@pytest.mark.parametrize("field", ["regulatory_fee_per_share_sold", "locate_cost_bps"])
+def test_should_reject_a_negative_cost_amount(config_dir: Path, field: str) -> None:
+    _set(config_dir, "backtest.yaml", f"costs.{field}", "-1")
+
+    assert field in str(_load_error(config_dir))
+
+
+def test_should_reject_assumed_locates_when_the_run_is_not_exploratory(config_dir: Path) -> None:
+    _set(config_dir, "backtest.yaml", "exploratory_scenarios_enabled", False)
+
+    assert "assume_unlimited_locates" in str(_load_error(config_dir))
 
 
 def test_should_reject_modification_when_config_is_loaded() -> None:

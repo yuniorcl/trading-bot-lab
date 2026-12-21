@@ -27,7 +27,7 @@ SHORT_COSTS = CostEstimate(
     min_commission_per_order=Decimal("1.00"),
     adverse_slippage_bps=Decimal("10"),
     regulatory_fee_per_share_sold=Decimal("0.0002"),
-    locate_cost_per_share=Decimal("0.01"),
+    locate_cost_bps=Decimal("100"),
 )
 
 
@@ -275,9 +275,9 @@ def test_should_size_a_short_with_locate_and_sell_fee_when_available() -> None:
     )
 
     assert assessment.sizing is not None
-    # 0.25 + 0.00525 + 0.0055 + 0.01 + 0.0002 + 0.01
-    assert assessment.sizing.per_share_risk == Decimal("0.28095")
-    assert assessment.decision.authorised_quantity == 46  # floor(13 / 0.28095)
+    # 0.25 + 0.00525 + 0.0055 + 0.01 + 0.0002 + 0.0525 (locate: 1 % of 5.25)
+    assert assessment.sizing.per_share_risk == Decimal("0.32345")
+    assert assessment.decision.authorised_quantity == 40  # floor(13 / 0.32345)
 
 
 def test_should_ignore_short_availability_for_a_long() -> None:
