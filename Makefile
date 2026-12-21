@@ -4,7 +4,7 @@ COMPOSE ?= $(CONTAINER) compose
 ONLINE = $(COMPOSE) run --rm lab
 OFFLINE = $(COMPOSE) run --rm test uv run --no-sync
 
-.PHONY: build lock sync lint format format-check typecheck test check shell import-csv
+.PHONY: build lock sync lint format format-check typecheck test check shell import-csv fetch-bars convert-bars
 
 build: ## Build the dev image
 	$(COMPOSE) build lab
@@ -35,6 +35,14 @@ check: lint format-check typecheck test ## All quality gates
 import-csv: ## Import a canonical bar CSV: make import-csv FILE=data/... OUT=reports/... (no network)
 	@test -n "$(FILE)" -a -n "$(OUT)" || (echo "usage: make import-csv FILE=<csv> OUT=<dir>" && exit 1)
 	$(OFFLINE) python -m trading_bot_lab.market_data "$(FILE)" --out "$(OUT)"
+
+fetch-bars: ## Download Alpaca bars (NETWORK): make fetch-bars SYMBOLS=ABCD START=...Z END=...Z OUT=data/raw/alpaca/<name> [TIMEFRAME=1m]
+	@test -f .env || (echo ".env missing: copy .env.example and fill the Alpaca data keys" && exit 1)
+	$(COMPOSE) run --rm fetch uv run --no-sync python -m trading_bot_lab.market_data.alpaca fetch \
+		--symbols "$(SYMBOLS)" --timeframe "$(or $(TIMEFRAME),1m)" --start "$(START)" --end "$(END)" --out "$(OUT)"
+
+convert-bars: ## Convert a raw Alpaca download to bar-csv/1 + report (no network): make convert-bars RAW=... OUT=...
+	$(OFFLINE) python -m trading_bot_lab.market_data.alpaca convert --raw "$(RAW)" --out "$(OUT)"
 
 shell: ## Interactive shell in the dev container
 	$(ONLINE) bash
