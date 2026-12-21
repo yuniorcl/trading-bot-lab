@@ -40,5 +40,14 @@ LONG LIMIT at 5.25 with a stop at 5.00 and equity 3000:
 - No mocks: the policy is pure.
 - Test cost values are labelled as assumptions in `tests/unit/risk/builders.py`.
 
+## Verify (`/opsx:verify`)
+
+- **Completeness:** all 9 tasks are done. Every requirement of `risk-sizing` (4 requirements) and `daily-loss-guard` (2) has an implementation and tests. No divergence from the design apart from the two corrections above, which are already recorded.
+- **Mutations on D4,** each restored after the run:
+  - Adding the unrealized loss to the committed loss (double counting) gives 4 failed.
+  - Ignoring a gap through the stop (using the stop instead of `min(stop, mark)`) gives 1 failed.
+- **SUGGESTION, not applied:** while costs are unknown, the day loss leaves out exit costs, so the latch could trigger slightly late. This has no effect today, because every entry is rejected anyway while costs are unknown. Review it when the phase 3 cost model exists.
+- **Critical issues:** none. **Warnings:** none.
+
 ## Result
 PASS.
