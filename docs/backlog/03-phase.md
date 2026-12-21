@@ -8,7 +8,7 @@
 | Change | Alcance | Estado |
 |---|---|---|
 | `cost-model` | Costes aprobados como hipótesis, locate del 1 % y shorts desbloqueados en modo exploratorio; coste desconocido sigue bloqueando | ARCHIVED |
-| `fill-model` | Cuándo y a qué precio se llena una orden sobre velas cerradas; intrabar conservador; participación máxima | PROPOSED |
+| `fill-model` | Cuándo y a qué precio se llena una orden sobre velas cerradas; intrabar conservador; participación máxima del 10 % | ARCHIVED |
 | `backtest-runner` | Simulación histórica con el mismo dominio; sin ejecución anticipada; gaps/halts sin fills ficticios | PROPOSED |
 | `backtest-metrics-report` | Métricas net/gross, PF, drawdown, expectancy, MAE/MFE; RunManifest; CSV/JSON/MD | PROPOSED |
 | `first-strategy-hypothesis` | Lower High SHORT o First Pullback LONG con especificación inequívoca y versión | PROPOSED |
