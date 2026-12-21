@@ -2,12 +2,12 @@
 
 **Objetivo:** Proyecto local reproducible con calidad automática y configuración validada. Sin UI (pasa a fase 4).
 
-**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
+**Estado:** DONE (2026-12-21). El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
 ## Changes OpenSpec previstos
 | Change | Alcance | Estado |
 |---|---|---|
-| `bootstrap-project` | pyproject + uv lock, ruff, mypy strict, pytest con guard de red, carga/validación Pydantic de `config/*.yaml`, enum de entorno sin LIVE | PROPOSED |
+| `bootstrap-project` (archivado `2026-12-21-bootstrap-project`) | pyproject + uv lock, ruff, mypy strict, pytest con guard de red, carga/validación Pydantic de `config/*.yaml`, enum de entorno sin LIVE | ARCHIVED |
 
 Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
 
@@ -18,10 +18,10 @@ Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
 - T0.4 (parcial) Configuración validada: YAML inválido rechazado. La UI Streamlit pasa a fase 4.
 
 ## Cierre de fase
-- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
-- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
-- [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
-- [ ] No iniciar la fase siguiente sin nuevo permiso.
+- [x] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
+- [x] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
+- [x] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
+- [x] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
+- [x] No iniciar la fase siguiente sin nuevo permiso.
 
 Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.

@@ -39,16 +39,17 @@ A `Makefile` wraps the commands (`make sync | lint | format | typecheck | test |
 - *Alternative:* a LIVE member guarded at runtime. Rejected: the code must not be able to represent real money.
 
 ### D5. One loader function and one error type
-`load_lab_config(config_dir: Path) -> LabConfig` reads the three files with `yaml.safe_load` and wraps every failure (missing file, YAML syntax, Pydantic `ValidationError`) in `ConfigError(file, field, reason)`. This single, typed failure path is what callers fail closed on. `schema_version` is `Literal[1]`.
+`load_lab_config(config_dir: Path) -> LabConfig` reads the three files with `yaml.safe_load` and wraps every failure (missing file, YAML syntax, non-mapping top level, Pydantic `ValidationError`) in `ConfigError(file_name, reason)`. The reason lists every offending field as a dotted path (for example `paper.enabled`), so one error can report several fields. This single, typed failure path is what callers fail closed on. `schema_version` is `Literal[1]`.
 
 ### D6. Network guard without an extra dependency
-An autouse fixture in `tests/conftest.py` replaces `socket.socket.connect` and `connect_ex` (via `monkeypatch`) with a function that raises `NetworkAccessBlockedError`. It is about 15 lines and covers `create_connection` and HTTP clients built on `socket`.
+`tests/network_guard.py` defines `NetworkAccessBlockedError` (a `RuntimeError`, not an `OSError`, so code that retries or swallows socket errors cannot hide the attempt) and `block_network()`. That function patches `socket.getaddrinfo`, `socket.socket.connect` and `connect_ex`; DNS has to be blocked too because `create_connection` resolves the name before connecting. An autouse fixture in `tests/conftest.py` applies it to every test. It is about 15 lines and covers `create_connection` and HTTP clients built on `socket`.
 - *Alternative:* `pytest-socket`, which adds an extra dependency for the same behaviour. It can be adopted later if a test needs selective allow-listing.
 
 ### D7. Tooling settings
 - ruff: `select = ["E","F","W","I","B","UP","SIM","RUF","N","S"]`; line length 100; `S101` (asserts) allowed in tests.
 - mypy: `strict = true` with the pydantic plugin, over `src` and `tests`.
 - pytest: `-q --strict-markers`, `testpaths = ["tests"]`.
+- ruff runs on `src tests` only: ruff 0.17 also formats Markdown code blocks and must never rewrite docs.
 
 ### Package layout (only what this change needs)
 ```
@@ -62,7 +63,8 @@ src/trading_bot_lab/domain/environment.py
 src/trading_bot_lab/config/__init__.py      # public API: load_lab_config, LabConfig, ConfigError
 src/trading_bot_lab/config/models.py        # Settings, RiskConfig, BacktestConfig, Money
 src/trading_bot_lab/config/loader.py
-tests/conftest.py                           # network guard
+tests/network_guard.py                      # NetworkAccessBlockedError + block_network()
+tests/conftest.py                           # autouse fixture applying the guard
 tests/unit/config/test_loader.py
 tests/unit/config/test_money.py
 tests/unit/domain/test_environment.py
