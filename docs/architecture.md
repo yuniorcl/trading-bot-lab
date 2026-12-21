@@ -84,9 +84,11 @@ MarketBar(symbol, open_at, close_at, available_at, OHLCV, feed); Quote(bid, ask,
 - `backtest/trades.py`: reconstruye los trades a partir de los fills. Un trade va de plano a plano por símbolo y guarda P&L bruto, comisiones, neto, R y MAE/MFE (aproximados con las velas). Las posiciones abiertas al final se listan aparte.
 - `backtest/metrics.py`: las métricas de `docs/validation.md` (win rate, profit factor, expectancy en USD y en R, drawdown, entradas, desglose). Un ratio sin denominador queda indefinido (`None`).
 - `backtest/manifest.py`: el `RunManifest` (huella del dataset, hash de la configuración, commit, semilla, modelos) e indica si la ejecución está certificada y por qué no.
+- `strategies/lower_high_short.py` y `strategies/config.py`: Lower High SHORT v0.1.0 con sus parámetros validados en YAML.
+- `backtest/cli.py`: `make backtest` une configuración, watchlist, store, runner, métricas e informe.
 - `backtest/report.py`: escribe `manifest.json`, `metrics.json`, `trades.csv`, `fills.csv`, `equity.csv` y `summary.md`. Los ficheros son idénticos byte a byte para las mismas entradas y nunca se sobrescriben.
 
-- El detalle está en los specs `trading-intents`, `order-lifecycle`, `virtual-clock`, `risk-sizing`, `daily-loss-guard`, `position-accounting`, `execution-ledger` `hybrid-exit-rule`, `cost-model`, `fill-model`, `backtest-runner` y `backtest-metrics-report`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.
+- El detalle está en los specs `trading-intents`, `order-lifecycle`, `virtual-clock`, `risk-sizing`, `daily-loss-guard`, `position-accounting`, `execution-ledger` `hybrid-exit-rule`, `cost-model`, `fill-model`, `backtest-runner`, `backtest-metrics-report` y `first-strategy-hypothesis`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.
 
 ## Ciclo de órdenes y posiciones
 Intent → RESERVED/REJECTED → SUBMIT_PENDING → ACK/UNKNOWN → PARTIALLY_FILLED → FILLED/CANCELLED/REJECTED/EXPIRED. Cancel/replace pueden competir con fills; aceptar fills tardíos y recalcular posición. UNKNOWN no equivale a cancelada ni permite reintento ciego. Identificador cliente persistido antes de enviar; deduplicar eventos por ID de broker, recuperar tras reinicio con snapshot y comparar reservas. Estado de posición solo se actualiza con fills confirmados o reconciliación auditada. Preparar manejo de parciales, cancelaciones y cruces de cero; rechazar reversión accidental.
