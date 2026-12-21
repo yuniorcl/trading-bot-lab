@@ -4,7 +4,7 @@ Fecha: 2026-12-21. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 | Fase | Estado | Evidencia |
 |---|---|---|
 | 0 | PASS — cerrada 2026-12-21 | Change archivado `openspec/changes/archive/2026-12-21-bootstrap-project/` (informe en `reports/`); specs `project-config` y `environment-guard` |
-| 1 | IN_PROGRESS | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); `alpaca-historical-bars` archivado (PASS, primera descarga real OK); `historical-store` archivado (PASS); queda `watchlist-universe` |
+| 1 | IN_PROGRESS (changes completos; pendiente aprobación de cierre) | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); `alpaca-historical-bars` archivado (PASS, primera descarga real OK); `historical-store` archivado (PASS); `watchlist-universe` archivado (PASS) |
 | 2–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | DAS SIM | OUT_OF_SCOPE_PENDING_REVIEW | Pendiente proveedor |
 | Live | PROHIBIDO | No implementado |
@@ -24,3 +24,5 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 - 2026-12-21 — `/opsx:verify` de `alpaca-historical-bars`: 1 warning corregido (cortes de conexión durante la lectura no se reintentaban), 174 passed. Archivado; specs `alpaca-bar-download` y `alpaca-bar-conversion` en `openspec/specs/`.
 - 2026-12-21 — Change `historical-store`, rama `feature/historical-store`. Dependencia aprobada: duckdb 2.0.1 (solo contenedor). Store Parquet por feed/timeframe/símbolo/día con manifiesto, inmutable, lectura verificada con huella; agregación 5m sin vela parcial. `make check`: ruff OK, mypy strict OK, pytest 202 passed. CSBR 2026-12-18 guardado y releído idéntico; reingesta sin cambios; dos stores con bytes idénticos. PASS.
 - 2026-12-21 — `/opsx:verify` de `historical-store`: 1 warning corregido (feed/symbol como rutas permitían escribir fuera del store), 207 passed. Archivado; specs `bar-store` y `bar-aggregation` en `openspec/specs/`.
+- 2026-12-21 — Change `watchlist-universe`, rama `feature/watchlist-universe`: watchlist `watchlist/1` con hora de selección, rechazo de selección retrospectiva y float futuro, elegibilidad point-in-time, hash. `make check`: ruff OK, mypy strict OK, pytest 242 passed. PASS.
+- 2026-12-21 — `/opsx:verify` de `watchlist-universe`: sin issues críticos ni warnings; 1 sugerencia (BOM de Excel). Archivado; spec `watchlist` en `openspec/specs/`. Los 5 changes previstos de la fase 1 están archivados; cierre de fase pendiente de aprobación del usuario.

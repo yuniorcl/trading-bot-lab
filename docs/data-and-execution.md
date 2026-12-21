@@ -23,6 +23,15 @@ Parquet normalizado, consultado con DuckDB (ADR-003). El raw no se duplica: sigu
 - `load_bars(...)` lee en solo lectura, verifica el hash de cada partición, informa de los días de mercado sin partición y devuelve una huella del dataset (SHA-256 de las particiones usadas) para el `RunManifest` del backtest.
 - 5m: `aggregate_to_five_minutes(bars_1m, data_end=...)` al leer; bloques alineados al reloj, disponibles al cerrar el bloque, sin emitir bloques posteriores a `data_end` ni rellenar minutos sin operaciones.
 
+## Watchlist point-in-time (`watchlist/1`)
+Registro del universo: qué símbolo-día se seleccionó, cuándo y por qué fuente (`docs/trading-rules.md`: registrar selección y timestamp). Vive en `data/watchlists/` (fuera de Git); su SHA-256 identificará el universo de cada run.
+
+- CSV con cabecera exacta `trading_day,symbol,selected_at_utc,source,float_shares,float_as_of,float_source,note`. El float es opcional y va completo (acciones, fecha de referencia y fuente) o vacío; vacío significa desconocido y no se estima.
+- Se rechaza el archivo entero, listando cada problema con su línea, si una selección es posterior al fin de la sesión extendida de su día (20:00 ET, retrospectiva), si el float tiene fecha posterior al día (lookahead), si el día no es de mercado, o por símbolos, fechas, fuentes, floats incompletos o duplicados inválidos.
+- Elegibilidad: un símbolo solo es elegible en su día de Nueva York y desde su `selected_at`; una señal anterior a la selección no puede usarlo.
+- `make check-watchlist FILE=data/watchlists/<archivo>.csv` (sin red): resumen y hash, o la lista de problemas (exit 1).
+- No calcula filtros de estrategia (precio, gap, volumen relativo) ni gestiona renombres o splits.
+
 ## TradingView
 Usar Pine Script y Strategy Tester para hipótesis técnicas, Bar Replay para revisar ejemplos. Registrar símbolo/fecha, feed, timeframe, sesión, settings, comisiones, indicadores y versión Pine. Comparar señales con Python con barras equivalentes; explicar diferencias de VWAP, timezone, volumen, fills. No depender de webhooks ni de exportación masiva. Verificar plan y capacidades reales si se plantea una integración.
 
