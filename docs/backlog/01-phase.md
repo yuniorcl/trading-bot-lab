@@ -2,12 +2,12 @@
 
 **Objetivo:** Importación determinista de CSV antes de cualquier API.
 
-**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
+**Estado:** IN_PROGRESS. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
 ## Changes OpenSpec previstos
 | Change | Alcance | Estado |
 |---|---|---|
-| `market-bar-contract` | Contrato Bar (UTC, available_at, OHLCV Decimal), calendario ET con DST, fixtures sintéticos etiquetados | PROPOSED |
+| `market-bar-contract` | Contrato Bar (UTC, available_at, OHLCV Decimal), calendario ET con DST, fixtures sintéticos etiquetados | IMPLEMENTED |
 | `csv-import-validation` | Importador y validador CSV, cuarentena, reporte de cobertura y gaps | PROPOSED |
 | `historical-store` | Parquet raw/normalizado, manifest con hash, agregación 5m sin vela parcial, DuckDB de solo lectura | PROPOSED |
 | `watchlist-universe` | Watchlist point-in-time con timestamp de selección | PROPOSED |
