@@ -125,6 +125,7 @@ class RiskConfig(_ConfigModel):
     max_concurrent_symbols: int = Field(ge=1)
     max_symbol_price: PositiveMoney
     max_gross_exposure_equity_multiple: PositiveMoney
+    max_position_equity_fraction: Annotated[Money, Field(gt=0, le=1)]
     allow_average_down: bool
     allow_add_to_position: bool
     allow_reversal: bool
