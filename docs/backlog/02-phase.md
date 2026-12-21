@@ -8,7 +8,7 @@
 | Change | Alcance | Estado |
 |---|---|---|
 | `domain-core-models` | Signal, OrderIntent, RiskDecision, Order, Fill; reloj virtual y cola de eventos ordenada (Position pasa al ledger) | ARCHIVED |
-| `risk-sizing-policy` | Sizing LONG/SHORT con costes, reservas, máx. 2 símbolos, pérdida diaria latched, sin promediar (fórmula aprobada por el usuario) | PROPOSED |
+| `risk-sizing-policy` | Sizing LONG/SHORT con costes, reservas, máx. 2 símbolos y 25 % por posición, pérdida diaria latched, sin promediar (fórmula D4 aprobada por el usuario) | IMPLEMENTED (pendiente verify/archive) |
 | `simulated-execution-ledger` | Fills simulados en memoria: parciales, cancelación, cruce de cero y reversión rechazada; ledger coherente | PROPOSED |
 | `hybrid-risk-manager-rule` | Risk Manager híbrido como regla pura: stop, objetivos en R, parciales sin exceder qty | PROPOSED |
 

@@ -174,3 +174,16 @@ def test_should_load_paper_when_explicitly_enabled(config_dir: Path) -> None:
     config = load_lab_config(config_dir)
 
     assert config.settings.environment is Environment.PAPER
+
+
+@pytest.mark.parametrize("value", ["0", "-0.10", "1.01"])
+def test_should_reject_risk_config_when_position_fraction_is_out_of_range(
+    config_dir: Path, value: str
+) -> None:
+    _set(config_dir, "risk.yaml", "max_position_equity_fraction", value)
+
+    assert _load_error(config_dir).file_name == "risk.yaml"
+
+
+def test_should_load_position_fraction_when_risk_config_is_valid(config_dir: Path) -> None:
+    assert load_lab_config(config_dir).risk.max_position_equity_fraction == Decimal("0.25")

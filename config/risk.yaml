@@ -7,6 +7,8 @@ daily_loss_limit: "35.00"
 max_concurrent_symbols: 2
 max_symbol_price: "8.00"
 max_gross_exposure_equity_multiple: "1.00"
+# Máximo por posición: fracción del equity (decisión del usuario 2026-12-21).
+max_position_equity_fraction: "0.25"
 allow_average_down: false
 allow_add_to_position: false
 allow_reversal: false
@@ -17,4 +19,4 @@ block_on_unknown_short_availability: true
 block_on_unknown_order_state: true
 daily_limit_latched: true
 allow_protective_reductions_when_blocked: true
-# Ajustar política de P&L/reservas y costes en fase 2.
+# Pérdida diaria: fórmula D4 de risk-sizing-policy (aprobada 2026-12-21). Costes: fase 3.
