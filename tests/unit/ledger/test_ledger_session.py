@@ -118,7 +118,7 @@ ASSUMED_COSTS = CostEstimate(
     min_commission_per_order=Decimal("1.00"),
     adverse_slippage_bps=Decimal("10"),
     regulatory_fee_per_share_sold=Decimal("0.0002"),
-    locate_cost_per_share=None,
+    locate_cost_bps=None,
 )
 LIMITS = RiskLimits(
     max_risk_per_trade=Decimal("15.00"),

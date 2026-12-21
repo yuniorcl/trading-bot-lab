@@ -2,12 +2,13 @@
 
 **Objetivo:** Corte útil desde CSV hasta reporte reproducible con costes.
 
-**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
+**Estado:** IN_PROGRESS (aprobada por el usuario el 2026-12-22). El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
 ## Changes OpenSpec previstos
 | Change | Alcance | Estado |
 |---|---|---|
-| `cost-fill-model` | Modelo de fill/coste aprobado; coste desconocido bloquea run certificable; intrabar conservador | PROPOSED |
+| `cost-model` | Costes aprobados como hipótesis, locate del 1 % y shorts desbloqueados en modo exploratorio; coste desconocido sigue bloqueando | IMPLEMENTED (pendiente verify/archive) |
+| `fill-model` | Cuándo y a qué precio se llena una orden sobre velas cerradas; intrabar conservador; participación máxima | PROPOSED |
 | `backtest-runner` | Simulación histórica con el mismo dominio; sin ejecución anticipada; gaps/halts sin fills ficticios | PROPOSED |
 | `backtest-metrics-report` | Métricas net/gross, PF, drawdown, expectancy, MAE/MFE; RunManifest; CSV/JSON/MD | PROPOSED |
 | `first-strategy-hypothesis` | Lower High SHORT o First Pullback LONG con especificación inequívoca y versión | PROPOSED |

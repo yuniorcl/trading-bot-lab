@@ -23,7 +23,7 @@ ASSUMED_COSTS = CostEstimate(
     min_commission_per_order=Decimal("1.00"),
     adverse_slippage_bps=Decimal("10"),
     regulatory_fee_per_share_sold=Decimal("0.0002"),
-    locate_cost_per_share=None,
+    locate_cost_bps=None,
 )
 
 ZERO_COSTS = CostEstimate(
@@ -31,7 +31,7 @@ ZERO_COSTS = CostEstimate(
     min_commission_per_order=Decimal(0),
     adverse_slippage_bps=Decimal(0),
     regulatory_fee_per_share_sold=Decimal(0),
-    locate_cost_per_share=Decimal(0),
+    locate_cost_bps=Decimal(0),
 )
 
 LIMITS = RiskLimits(

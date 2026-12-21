@@ -144,12 +144,14 @@ class RiskConfig(_ConfigModel):
 class CostAssumptions(_ConfigModel):
     """None means unknown: it is never replaced by zero."""
 
+    # hypothesis: not validated; broker_schedule: taken from a real broker's fees (ADR-011).
+    basis: Literal["hypothesis", "broker_schedule"]
     commission_per_share: NonNegativeMoney | None
     min_commission_per_order: NonNegativeMoney | None
-    regulatory_fees_model: str | None
+    regulatory_fee_per_share_sold: NonNegativeMoney | None
     spread_estimate_bps: NonNegativeMoney | None
     adverse_slippage_bps: NonNegativeMoney | None
-    locate_cost_per_share: NonNegativeMoney | None
+    locate_cost_bps: NonNegativeMoney | None
     max_volume_participation_pct: Annotated[Money, Field(gt=0, le=100)] | None
 
 
@@ -186,3 +188,12 @@ class BacktestConfig(_ConfigModel):
     costs: CostAssumptions
     short: ShortAssumptions
     validation: ValidationTargets
+
+    @model_validator(mode="after")
+    def _assumed_locates_are_exploratory(self) -> Self:
+        if self.short.assume_unlimited_locates and not self.exploratory_scenarios_enabled:
+            raise ValueError(
+                "short.assume_unlimited_locates requires exploratory_scenarios_enabled: "
+                "assumed locates cannot certify executability"
+            )
+        return self

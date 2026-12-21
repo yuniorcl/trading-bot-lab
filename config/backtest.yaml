@@ -4,19 +4,24 @@ signal_execution: next_observable_event
 ambiguous_intrabar_policy: conservative_stop_first
 require_closed_bars: true
 allow_missing_costs_for_certification: false
-exploratory_scenarios_enabled: false
-# null = desconocido; bloquear ejecución certificable hasta aprobar estimación.
+# true: los shorts usan locates supuestos (hipótesis del usuario, 2026-12-22); no certificable.
+exploratory_scenarios_enabled: true
+# null = desconocido: bloquea la ejecución. Valores aprobados por el usuario el 2026-12-22
+# como hipótesis no validada (change cost-model); se sustituyen por las tarifas del broker elegido.
 costs:
-  commission_per_share: null
-  min_commission_per_order: null
-  regulatory_fees_model: null
-  spread_estimate_bps: null
-  adverse_slippage_bps: null
-  locate_cost_per_share: null
+  basis: hypothesis
+  commission_per_share: "0.005"
+  min_commission_per_order: "1.00"
+  regulatory_fee_per_share_sold: "0.0003"
+  spread_estimate_bps: "40"
+  adverse_slippage_bps: "10"
+  # Locate: 1 % del precio de entrada por acción en short (solo para pruebas).
+  locate_cost_bps: "100"
   max_volume_participation_pct: null
 short:
   availability_source: null
-  assume_unlimited_locates: false
+  # Hipótesis: siempre hay locate disponible (exige exploratory_scenarios_enabled).
+  assume_unlimited_locates: true
 validation:
   split_chronological_pct: [60, 20, 20]
   min_historical_closed_trades_target: 300

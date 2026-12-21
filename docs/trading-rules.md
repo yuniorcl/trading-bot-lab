@@ -2,6 +2,9 @@
 
 Valores propuestos (config/risk.yaml): USD 3.000 de capital simulado, USD 15 riesgo teórico por trade, USD 35 pérdida diaria, 2 posiciones simultáneas, precio máximo USD 8; no after-hours; no promediar en contra. Máximo por posición: 25 % del capital (`max_position_equity_fraction`, decisión del usuario 2026-12-21). No constituyen garantía de pérdidas ni rentabilidad. Los valores no se optimizan sobre el test final.
 
+## Costes de prueba (hipótesis, aprobados por el usuario el 2026-12-22)
+Comisión 0,005 $/acción con mínimo de 1,00 $ por orden; tasas regulatorias 0,0003 $/acción vendida; spread estimado 40 pb (se paga la mitad en cada cruce) y slippage adicional de 10 pb; locate en shorts del 1 % del precio de entrada. Se asume que siempre hay locate disponible, así que los resultados con shorts son exploratorios, no certificables. Todo esto se sustituye por las tarifas y los datos de locate del broker que se elija (ADR-011).
+
 ## Invariantes de riesgo
 - Sizing: floor((presupuesto restante - estimación conservadora de comisiones/costes) / distancia entrada-stop ajustada por slippage). Rechazar si faltan stop, datos, coste o si distancia no positiva. Reservar riesgo de órdenes pendientes; considerar exposición de toda la posición, costes y fills parciales.
 - LONG stop por debajo; SHORT por encima. No aumentar el riesgo moviendo el stop lejos. Si se añade a favor, solo con regla explícita, total de riesgo dentro del presupuesto y capacidad disponible; en MVP sin adiciones (simplificación deliberada).
