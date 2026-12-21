@@ -1,22 +1,29 @@
-# Fase 07 — Investigación y validación
+# Fase 07 — Manual e híbrido
 
-**Objetivo:** Validar hipótesis y resultados, no habilitar real.
+**Objetivo:** Gestión de posiciones sin interferencias.
 
-**Estado:** PENDING_APPROVAL. Requiere aprobar fase 7 y cerrar dependencias del roadmap.
+**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
-| ID | Prioridad | Tarea | Criterio de aceptación verificable |
-|---|---|---|---|
-| T7.1 | P0 | Protocolo de experimento y datasets separados | Split temporal, manifest, bloqueo test; no leaking por indicadores ni optimización. |
-| T7.2 | P1 | Lower High y First Pullback versionados | Cada uno implementado/aprobado por separado; costes y short constraints explícitos. |
-| T7.3 | P0 | Walk-forward y sensibilidad | Resultados agregados y por régimen/ticker; estrés; no elegir winner mirando test. |
-| T7.4 | P0 | Paper longitudinal y reporte comparativo | Objetivo 30 sesiones/muestra suficiente; reconciliación y pruebas de fallos; LIMITADO si evidencia insuficiente. |
-| T7.5 | P1 | Evaluar LEAN, DAS SIM y resto de estrategias | ADR y decisión de alcance; ninguna integración nueva automática; live prohibido. |
+## Changes OpenSpec previstos
+| Change | Alcance | Estado |
+|---|---|---|
+| `manual-commands-ownership` | Comandos manuales y un owner por símbolo | PROPOSED |
+| `hybrid-adoption-handoff` | Adopción confirmada, gestión stop/TP, handoff seguro | PROPOSED |
+| `session-windows` | Sesión regular y premarket condicionado | PROPOSED |
+
+Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
+
+## Trazabilidad con el backlog original (v0.1)
+- T6.1 Comandos manuales y ownership.
+- T6.2 Adoptar tras confirmación.
+- T6.3 Handoff y cambio de modo.
+- T6.4 Regular y premarket condicionado.
 
 ## Cierre de fase
-- [ ] Plan y alcance aprobados por usuario.
-- [ ] Criterios por tarea con evidencia real; tests, lint y revisión.
+- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
+- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
 - [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] Actualizar status y riesgos/ADR; usuario aprueba cierre o pide correcciones.
+- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
 - [ ] No iniciar la fase siguiente sin nuevo permiso.
 
-Si no se cumple un criterio, registrar FAIL o BLOCKED, causa, alternativa y evidencia; no marcar PASS por suposición.
+Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.

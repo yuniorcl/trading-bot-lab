@@ -1,23 +1,36 @@
 # Trading Bot Lab
-**Paquete de arranque v0.1 · 21/12/2026 · Solo investigación y simulación**
+**v0.2 · 21/12/2026 · Solo investigación y simulación**
 
 Laboratorio local e independiente para investigar, probar y validar estrategias intradía en small caps estadounidenses. No es un broker, ni un motor implementado, ni un producto listo para operar. No requiere Trading Assistant.
 
-## Arranque con Claude Code
+## Arranque
 
-1. Descomprime el ZIP en una carpeta nueva y abre una terminal en `trading-bot-lab/`.
-2. Inicializa Git con `git init` si no existe un repositorio. Revisa los archivos antes de hacer commit.
-3. Ejecuta `claude` (requiere tener Claude Code instalado); selecciona modo Plan. No habilites la omisión de permisos.
-4. Envía: «Lee CLAUDE.md y prompts/00-kickoff.md. Sigue ese prompt y no modifiques archivos hasta mi aprobación».
-5. Revisa y aprueba únicamente la fase 0. Tras cada fase, revisa pruebas, cambios y criterios de aceptación antes de aprobar la siguiente.
+Requisitos en el host: solo podman (o Docker), Claude Code y el CLI de OpenSpec. Python 3.12, uv y las dependencias viven en el contenedor, igual que en Trading Assistant.
 
-No hay dependencias instaladas ni comandos de ejecución del bot en esta versión. Los YAML son contratos de configuración propuestos, no controles activos. No introduzcas credenciales todavía.
+```bash
+make build      # imagen python:3.12-slim + uv (disponible desde la fase 0)
+make sync       # instala dependencias en el volumen del contenedor
+make check      # ruff + mypy + pytest (tests en un contenedor sin red)
+make CONTAINER=docker check   # si usas Docker en lugar de podman
+```
+
+## Flujo de trabajo (OpenSpec)
+
+Cada fase del roadmap se ejecuta como uno o varios changes de OpenSpec (ADR-009):
+
+1. `/opsx:new <change>` o `/opsx:ff <change>` → proposal, specs, design y tasks. Revisión y aprobación del usuario.
+2. `/opsx:apply` → implementación con TDD siguiendo `docs/openspec-tasks-mandatory-steps.md`.
+3. `/opsx:verify` → comprobar que el código cumple los artefactos; informe en el change.
+4. `/opsx:archive` → las specs pasan a `openspec/specs/` y se actualiza `docs/status.md`.
+
+No se avanza de fase sin aprobación explícita. No se introducen credenciales antes de la fase 6.
 
 ## Lectura recomendada
 
 | Archivo | Contenido |
 |---|---|
 | CLAUDE.md | Instrucciones permanentes y límites |
+| openspec/ | Specs implementadas y changes en curso (fuente de verdad del comportamiento) |
 | docs/requirements.md | Alcance, historias y requisitos |
 | docs/architecture.md | Diseño y contratos |
 | docs/trading-rules.md | Hipótesis de riesgo, modos y reglas |
@@ -25,17 +38,19 @@ No hay dependencias instaladas ni comandos de ejecución del bot en esta versió
 | docs/validation.md | Protocolo de investigación y validación |
 | docs/security.md | Seguridad, bloqueo de real y recuperación |
 | docs/roadmap.md | Fases y dependencias |
-| docs/backlog/ | Trabajo y aceptación por fase |
+| docs/backlog/ | Índice de changes previstos y cierre por fase |
+| docs/openspec-tasks-mandatory-steps.md | Pasos obligatorios de cada tasks.md |
 | docs/decisions/ | ADR iniciales |
 | docs/operations.md | Operación simulada y pruebas de fallos |
 | docs/references.md | Documentación de proveedores y asuntos pendientes |
 | config/ | Parámetros iniciales, no validados |
 | .claude/ | Agentes y skills del proyecto |
-| prompts/ | Arranque, ejecución de fase y revisión |
+| prompts/ | Prompts de revisión y ejecución de fase |
+| tasks/lessons.md | Lecciones aprendidas tras correcciones |
 
 ## Camino mínimo útil
 
-CSV histórico → reglas reproducibles → backtest → replay (primero con velas) → paper Alpaca → simulación DAS (futura, autorización necesaria). TradingView se usa como laboratorio visual externo. La UI Streamlit se añade sin asumir el control del proceso del motor.
+CSV histórico → reglas reproducibles → backtest → replay (primero con velas) → hardening → paper Alpaca → simulación DAS (futura, autorización necesaria). TradingView se usa como laboratorio visual externo. La UI Streamlit se añade sin asumir el control del proceso del motor.
 
 ## Estado
 

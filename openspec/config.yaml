@@ -1,0 +1,69 @@
+schema: spec-driven
+
+# Project context — injected into every OpenSpec artifact the AI generates.
+context: |
+  Project: Trading Bot Lab — local, independent lab to research, backtest, replay and
+  paper-trade intraday strategies on US small caps (mostly < USD 8, 1m/5m bars).
+  Simulation only: BACKTEST, REPLAY, PAPER. There is no LIVE environment, no live adapter
+  and no real-money path. No LLM in the decision/execution loop.
+
+  Tech stack:
+    Python 3.12 and uv run ONLY inside the dev container (docker/lab/Dockerfile, compose.yaml,
+    driven by `make`; podman by default). Never install tools or packages on the host.
+    uv (dependencies + lock), Pydantic (config and boundaries only),
+    pytest, ruff, mypy (strict). Later phases: Parquet + DuckDB (historical data),
+    SQLite (operational state, single writer), Plotly, Streamlit (UI only, read-only first).
+    NOT in scope: FastAPI, PostgreSQL, Redis, Angular, microservices, cloud.
+
+  Architecture:
+    Modular monolith, ports and adapters. Package: src/trading_bot_lab/
+    domain (pure, no IO) → strategies / risk (pure rules) → engine / backtesting / replay
+    → adapters (market_data, brokers, persistence). UI never runs strategies.
+    Define a port only when it has a consumer and a test. No empty stub modules.
+
+  Key domain rules:
+    - Money and prices are Decimal (or integer units); never float for accounting.
+    - Quantities are integer shares in the MVP.
+    - Timestamps are timezone-aware UTC internally; US calendar uses America/New_York (DST and holidays tested).
+    - Separate Signal → OrderIntent → RiskDecision → Order → Fill → Position. No fill inferred from an ACK.
+    - No lookahead: a decision only sees data available at decision time (available_at).
+    - Fail closed: stale data, unknown state, unknown costs/short availability or exceeded limits block new exposure.
+    - Risk defaults in config/ are hypotheses for simulation, not validated limits.
+
+  Sources of truth:
+    Behaviour: openspec/specs/ (current) and openspec/changes/ (in progress).
+    Vision, risk rules, security, ADRs and roadmap: docs/ (requirements.md, trading-rules.md,
+    security.md, architecture.md, validation.md, roadmap.md, backlog/, decisions/).
+    If they disagree, stop and ask the user.
+
+  Conventions:
+    Code, identifiers, comments and OpenSpec artifacts in English.
+    User-facing functional docs in docs/ are in Spanish.
+    Explicit type hints everywhere, no Any, no `# type: ignore` without a reason.
+    Tests: test_should_<behavior>_when_<condition>. Tests never use the network.
+
+rules:
+  proposal:
+    - Read CLAUDE.md, docs/roadmap.md and the phase file in docs/backlog/ before writing
+    - Name the roadmap phase the change belongs to; do not pull work from later phases
+    - If the change alters scope, a provider, risk or security, propose an ADR in docs/decisions/
+    - Never propose live trading, real credentials or LLM-driven execution
+
+  design:
+    - Read docs/architecture.md, docs/trading-rules.md, docs/security.md and the applicable ADRs
+    - Keep domain pure (no IO, no framework imports); adapters at the edges
+    - State money/time types, determinism and lookahead guarantees explicitly
+    - List new dependencies with justification; each one needs user approval
+    - Prefer the simplest design that satisfies the spec (KISS, YAGNI); state trade-offs
+
+  specs:
+    - Each spec is self-contained and uses SHALL plus WHEN/THEN scenarios
+    - Include failure and fail-closed scenarios, not only the happy path
+    - For trading rules, include positive, negative and no-trade scenarios
+
+  tasks:
+    - Follow docs/openspec-tasks-mandatory-steps.md
+    - Step 0 creates the feature branch feature/<change-name>
+    - Break tasks into chunks of max 2 hours
+    - "TDD: the failing test task comes before the implementation task"
+    - "Mandatory closing steps: review existing tests, run ruff + mypy + pytest with a report in the change folder, update docs/status.md"

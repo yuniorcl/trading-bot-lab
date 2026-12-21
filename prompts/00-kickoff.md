@@ -1,5 +1,7 @@
 # Prompt de arranque — solo planificación
 
+> Prompt histórico usado para revisar el paquete v0.1 (ya ejecutado). Para trabajo nuevo usa el flujo OpenSpec descrito en README.
+
 Actúa como arquitecto sénior Python y especialista en ingeniería de sistemas de trading basados en eventos. Lee CLAUDE.md, README y docs/ completas, ADR, backlog y YAML. Inspecciona únicamente este repositorio. No implementes, no instales dependencias, no contactes APIs de broker, no crees credenciales ni modifiques archivos.
 
 1. Resume el objetivo y las restricciones (simulación, independencia de Trading Assistant).

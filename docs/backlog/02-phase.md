@@ -1,22 +1,31 @@
-# Fase 02 — Motor y riesgo
+# Fase 02 — Dominio puro
 
-**Objetivo:** Núcleo determinista, todavía local.
+**Objetivo:** Núcleo determinista y sin IO: modelos, reloj virtual, estrategia, riesgo y ledger en memoria.
 
-**Estado:** PENDING_APPROVAL. Requiere aprobar fase 2 y cerrar dependencias del roadmap.
+**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
-| ID | Prioridad | Tarea | Criterio de aceptación verificable |
-|---|---|---|---|
-| T2.1 | P0 | Modelos e interfaces mínimas, reloj virtual y dispatcher | Eventos ordenados, replay idéntico, tipos de dinero exactos. |
-| T2.2 | P0 | Risk Manager y reservas | Tests sizing LONG/SHORT, costes, max 2 símbolos, pérdida diaria latched, no averaging; fórmula aprobada. |
-| T2.3 | P0 | Order/Position Manager y simulador básico | Parcial, cancel/replace, fill tardío, duplicado, UNKNOWN, cero/reversión; ledger coherente. |
-| T2.4 | P0 | Estado persistente, idempotencia, E-stop y recovery | Reinicio, worker duplicado, datos stale y rearmado manual probados; no nuevas entradas en fallo. |
-| T2.5 | P1 | Risk Manager híbrido como regla pura | Fixture entrada/stop/TP; parciales no exceden qty; ownership explícito. |
+## Changes OpenSpec previstos
+| Change | Alcance | Estado |
+|---|---|---|
+| `domain-core-models` | Signal, OrderIntent, RiskDecision, Order, Fill, Position; reloj virtual y dispatcher de eventos ordenados | PROPOSED |
+| `risk-sizing-policy` | Sizing LONG/SHORT con costes, reservas, máx. 2 símbolos, pérdida diaria latched, sin promediar (fórmula aprobada por el usuario) | PROPOSED |
+| `simulated-execution-ledger` | Fills simulados en memoria: parciales, cancelación, cruce de cero y reversión rechazada; ledger coherente | PROPOSED |
+| `hybrid-risk-manager-rule` | Risk Manager híbrido como regla pura: stop, objetivos en R, parciales sin exceder qty | PROPOSED |
+
+Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
+
+## Trazabilidad con el backlog original (v0.1)
+- T2.1 Modelos, reloj virtual y dispatcher.
+- T2.2 Risk Manager y reservas.
+- T2.3 (parcial) Order/Position en memoria; UNKNOWN, fill tardío y duplicados pasan a fase 5.
+- T2.4 → fase 5 (persistencia, idempotencia, E-stop, recovery).
+- T2.5 Risk Manager híbrido como regla pura.
 
 ## Cierre de fase
-- [ ] Plan y alcance aprobados por usuario.
-- [ ] Criterios por tarea con evidencia real; tests, lint y revisión.
+- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
+- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
 - [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] Actualizar status y riesgos/ADR; usuario aprueba cierre o pide correcciones.
+- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
 - [ ] No iniciar la fase siguiente sin nuevo permiso.
 
-Si no se cumple un criterio, registrar FAIL o BLOCKED, causa, alternativa y evidencia; no marcar PASS por suposición.
+Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.

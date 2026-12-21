@@ -4,7 +4,7 @@ Configuraciones de arranque no son medidas implementadas. Cada barrera se convie
 
 ## Aislamiento
 - Modos únicos de entorno: BACKTEST, REPLAY, PAPER; DAS_SIM futura aprobación separada. No existe LIVE en enumeración ejecutable ni adaptador live. Default BACKTEST, red denegada en tests.
-- Paper Alpaca habilitado por configuración explícita, credenciales paper separadas, verificación de URL/host permitidos en el cliente y comprobación de cuenta esperada; ningún fallback. No aceptar URLs arbitrarias para órdenes. Verificar configuración oficial vigente en fase 5. Si no se puede acreditar que es simulación, no enviar.
+- Paper Alpaca habilitado por configuración explícita, credenciales paper separadas, verificación de URL/host permitidos en el cliente y comprobación de cuenta esperada; ningún fallback. No aceptar URLs arbitrarias para órdenes. Verificar configuración oficial vigente en fase 6. Si no se puede acreditar que es simulación, no enviar.
 - .env local ignorado, claves vacías en ejemplo, no log headers ni secretos. Cualquier exposición: revocar y rotar, eliminar de repositorio y notificar.
 - Claude solo diseña/codifica/testea con mocks; no debe tener credenciales reales ni autoridad para iniciar operaciones. Sin APIs de LLM en loop de decisión.
 

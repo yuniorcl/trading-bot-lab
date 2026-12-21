@@ -1,22 +1,26 @@
 # Roadmap y dependencias
 
-Estimación provisional: 8–10 semanas a tiempo parcial para construir un laboratorio mínimo; validación histórica y Paper son trabajos separados y pueden superar ampliamente ese plazo. No comprometer fecha de producción.
+Orden «backtest primero» (ADR-009): llegar cuanto antes a un backtest reproducible con costes. El endurecimiento operativo (worker, persistencia, idempotencia, reconciliación, E-stop) se construye justo antes del primer acceso Paper, que es cuando tiene consumidor.
+
+Estimación provisional: 8–10 semanas a tiempo parcial para el laboratorio mínimo. La validación histórica y Paper son trabajos separados y pueden alargarse mucho más. No se compromete fecha de producción.
 
 | Fase | Semanas orientativas | Entrega | Dependencias |
 |---|---|---|---|
-| 0 | 1 | Bootstrap Python, CI/calidad y UI inicial | aprobación de arquitectura |
-| 1 | 1–2 | CSV reproducible; históricos autorizados después | 0 |
-| 2 | 2–3 | Motor determinista, riesgo, broker simulado | 0,1 |
-| 3 | 3–4 | Backtest mínimo y primera hipótesis | 1,2 |
-| 4 | 5 | Market Replay | 3 |
-| 5 | 5–6 | Paper Alpaca seguro | 2,3,4; aprobación cuenta |
-| 6 | 7–8 | Manual/híbrido robusto y handoff | 4,5 |
-| 7 | 8–10+ | Validación de estrategias y reportes | 3–6 |
+| 0 | 0,5 | Bootstrap: uv, pyproject, ruff, mypy strict, pytest sin red, carga y validación de YAML, entorno sin LIVE | aprobación de arquitectura |
+| 1 | 1–2 | Data: contrato Bar, importador/validador CSV, Parquet + manifest (Alpaca diferido) | 0 |
+| 2 | 2–3 | Dominio puro: modelos, reloj virtual, estrategia, sizing de riesgo, ledger en memoria con fills simulados | 0, 1 |
+| 3 | 3–4 | Backtest: modelo fill/coste, runner, métricas, RunManifest, reporte; primera hipótesis | 1, 2 |
+| 4 | 5 | Replay (CLI primero) + Streamlit mínimo de solo lectura | 3 |
+| 5 | 5–6 | Hardening pre-Paper: worker, SQLite, idempotencia, reconciliación, E-stop, recovery | 2, 3, 4 |
+| 6 | 6–7 | Alpaca Paper seguro | 5; aprobación de cuenta |
+| 7 | 7–8 | Manual/híbrido robusto y handoff | 5, 6 |
+| 8 | 8–10+ | Validación walk-forward, Paper longitudinal y reportes | 3–7 |
 | Futuro | sin estimar | Evaluar LEAN y DAS SIM | ADR y autorización específica |
 
-Fases sin solapamiento de implementación salvo autorización explícita; semanas son estimaciones, no permisos. Primer corte útil: CSV → motor determinista → un backtest con reportes; diferir interfaz rica y datos online. Antes de fase 5, priorizar pruebas de risk manager en replay. Después de cada fase, presentar evidencia, riesgos y pendiente; aprobar siguiente fase por separado.
+Cada fase se ejecuta como uno o varios changes de OpenSpec, listados en `docs/backlog/NN-phase.md`. No se solapan implementaciones de fases sin autorización explícita; las semanas son estimaciones, no permisos. Después de cada fase se presentan evidencia, riesgos y pendientes, y la siguiente se aprueba por separado.
 
 ## Decisiones que requieren aprobación
-Bootstrap/gestor de dependencias y CI; proveedor de datos y licencia; modelo fill/cost inicial; fórmula de presupuesto y límites; definición exacta de primera estrategia; cuenta paper y permisos; soporte real de PM/short; adopción de LEAN; DAS SIM y costes. Nunca activar live como continuación automática.
+Gestor de dependencias y CI (fase 0); proveedor de datos y licencia (1); fórmula de presupuesto y límites (2); modelo fill/coste inicial y definición exacta de la primera estrategia (3); mecanismo de control UI/worker (5); cuenta Paper y permisos (6); soporte real de premarket y short (7); adopción de LEAN, DAS SIM y costes (futuro). Nunca activar live como continuación automática.
 
-Definition of Done global: criterios trazados a tareas; pruebas unitarias/integración relevantes y Ruff ejecutados; sin red por defecto; código documentado, no secretos, no live, no fallos críticos abiertos; evidencia y limitaciones en status; revisión del usuario.
+## Definition of Done global
+Criterios trazados a tareas del change; tests unitarios/integración relevantes, ruff y mypy ejecutados con informe en el change; sin red por defecto; sin secretos ni live; sin fallos críticos abiertos; specs archivadas en `openspec/specs/`; evidencia y limitaciones en `docs/status.md`; revisión del usuario.

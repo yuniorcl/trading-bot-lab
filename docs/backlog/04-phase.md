@@ -1,20 +1,29 @@
-# Fase 04 — Market Replay
+# Fase 04 — Market Replay y UI de lectura
 
-**Objetivo:** Reproducir historia con control manual simulado.
+**Objetivo:** Reproducir historia vela a vela y una primera UI Streamlit de solo lectura.
 
-**Estado:** PENDING_APPROVAL. Requiere aprobar fase 4 y cerrar dependencias del roadmap.
+**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
-| ID | Prioridad | Tarea | Criterio de aceptación verificable |
-|---|---|---|---|
-| T4.1 | P0 | Reloj, pausa, avance, replay hasta instante seleccionado | No acceso futuro; misma secuencia que backtest; tests deterministas. |
-| T4.2 | P1 | Chart 1m/5m y anotaciones de señal/fill | Plotly separa señal, orden y fill; sesión ET, timestamp y no-trade visibles. |
-| T4.3 | P0 | Entrada/salida manual local y escenarios de fallos | Parciales y riesgo; historial y emergency stop probado; no red. |
+## Changes OpenSpec previstos
+| Change | Alcance | Estado |
+|---|---|---|
+| `market-replay` | Reloj controlable (pausa/avance/hasta instante), misma secuencia que el backtest, entradas manuales simuladas locales | PROPOSED |
+| `dashboard-readonly` | Streamlit con etiqueta SIMULACIÓN: runs, supuestos, comparación, gráfico 1m/5m con señal/orden/fill | PROPOSED |
+
+Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
+
+## Trazabilidad con el backlog original (v0.1)
+- T4.1 Reloj y replay.
+- T4.2 Chart con anotaciones.
+- T4.3 Entrada/salida manual local y escenarios de fallo.
+- T3.5 Pantalla de backtest y comparación.
+- T0.4 (parcial) UI mínima con etiqueta SIMULACIÓN.
 
 ## Cierre de fase
-- [ ] Plan y alcance aprobados por usuario.
-- [ ] Criterios por tarea con evidencia real; tests, lint y revisión.
+- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
+- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
 - [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] Actualizar status y riesgos/ADR; usuario aprueba cierre o pide correcciones.
+- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
 - [ ] No iniciar la fase siguiente sin nuevo permiso.
 
-Si no se cumple un criterio, registrar FAIL o BLOCKED, causa, alternativa y evidencia; no marcar PASS por suposición.
+Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.

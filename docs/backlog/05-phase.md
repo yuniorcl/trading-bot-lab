@@ -1,22 +1,30 @@
-# Fase 05 — Alpaca Paper
+# Fase 05 — Hardening pre-Paper
 
-**Objetivo:** Primer acceso externo de ejecución, exclusivamente paper.
+**Objetivo:** Robustez operativa obligatoria antes de cualquier acceso externo.
 
-**Estado:** PENDING_APPROVAL. Requiere aprobar fase 5 y cerrar dependencias del roadmap.
+**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
-| ID | Prioridad | Tarea | Criterio de aceptación verificable |
-|---|---|---|---|
-| T5.1 | P0 | Auditar documentación y aprobar acceso | Confirmar titular/feed/horario/SHORT/stop/TIF; permiso explícito; secretos no presentes en Git. |
-| T5.2 | P0 | Adaptador paper con guardas de entorno | Host fijo y cuenta esperada comprobada; mocks de endpoint/live rechazado y no fallback. |
-| T5.3 | P0 | Streams, órdenes, reconciliación y retry seguro | Pruebas desconexión, ACK tardío, parciales, duplicados, órdenes huérfanas; no red tests default. |
-| T5.4 | P0 | Smoke paper controlado por usuario | Solo tras aprobación separada; mínimo tamaño simulado, evidencia/redacción; no real. |
-| T5.5 | P1 | Dashboard estado y alertas | Feed, stale, P&L, órdenes, estado, bloqueos y E-stop operables; no éxito simulado en fallo. |
+## Changes OpenSpec previstos
+| Change | Alcance | Estado |
+|---|---|---|
+| `execution-store-sqlite` | SQLite por entorno/run, un escritor, migraciones versionadas, audit trail | PROPOSED |
+| `order-lifecycle-reconciliation` | UNKNOWN, ACK/fill tardío, duplicados, cancel/replace en carrera; reconciliación | PROPOSED |
+| `engine-worker-control` | Worker separado de la UI, lock de sesión, comandos idempotentes (decidir mecanismo con ADR) | PROPOSED |
+| `emergency-stop-recovery` | E-stop persistido, datos stale, reinicio y rearmado manual | PROPOSED |
+
+Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
+
+## Trazabilidad con el backlog original (v0.1)
+- T2.3 (resto) UNKNOWN, fill tardío y duplicados.
+- T2.4 Estado persistente, idempotencia, E-stop y recovery.
+- T0.1 (resto) Mecanismo UI/worker.
+- FMEA de docs/security.md convertida en tests.
 
 ## Cierre de fase
-- [ ] Plan y alcance aprobados por usuario.
-- [ ] Criterios por tarea con evidencia real; tests, lint y revisión.
+- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
+- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
 - [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] Actualizar status y riesgos/ADR; usuario aprueba cierre o pide correcciones.
+- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
 - [ ] No iniciar la fase siguiente sin nuevo permiso.
 
-Si no se cumple un criterio, registrar FAIL o BLOCKED, causa, alternativa y evidencia; no marcar PASS por suposición.
+Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.

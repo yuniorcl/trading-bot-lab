@@ -1,22 +1,31 @@
 # Fase 01 — Data Center
 
-**Objetivo:** Importación determinista CSV antes de APIs.
+**Objetivo:** Importación determinista de CSV antes de cualquier API.
 
-**Estado:** PENDING_APPROVAL. Requiere aprobar fase 1 y cerrar dependencias del roadmap.
+**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
-| ID | Prioridad | Tarea | Criterio de aceptación verificable |
-|---|---|---|---|
-| T1.1 | P0 | Contrato Bar y fixtures sintéticos etiquetados | Test UTC/ET, DST, intervalos y OHLCV; sin lookahead. |
-| T1.2 | P0 | Importador y validador CSV, reporte de cobertura | Duplicados, datos corruptos, gaps, ventanas y cuarentena probados. |
-| T1.3 | P1 | Parquet y DuckDB; manifest y agregación 5m | Hash y dataset reproducibles; vela parcial excluida; raw intacto. |
-| T1.4 | P1 | Históricos Alpaca opcionales con permiso | Si se autoriza, fuente/licencia/feed documentados y errores simulados; si no, diferir sin bloquear CSV. |
-| T1.5 | P1 | Importar watchlist y almacenar universo point-in-time | Timestamp selección; ajustes y delistings documentados; no inventar float. |
+## Changes OpenSpec previstos
+| Change | Alcance | Estado |
+|---|---|---|
+| `market-bar-contract` | Contrato Bar (UTC, available_at, OHLCV Decimal), calendario ET con DST, fixtures sintéticos etiquetados | PROPOSED |
+| `csv-import-validation` | Importador y validador CSV, cuarentena, reporte de cobertura y gaps | PROPOSED |
+| `historical-store` | Parquet raw/normalizado, manifest con hash, agregación 5m sin vela parcial, DuckDB de solo lectura | PROPOSED |
+| `watchlist-universe` | Watchlist point-in-time con timestamp de selección | PROPOSED |
+
+Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
+
+## Trazabilidad con el backlog original (v0.1)
+- T1.1 Contrato Bar y fixtures (UTC/ET, DST, sin lookahead).
+- T1.2 Importador y validador CSV.
+- T1.3 Parquet, DuckDB, manifest y agregación 5m.
+- T1.4 Históricos Alpaca opcionales — diferido hasta aprobación explícita.
+- T1.5 Watchlist y universo point-in-time; no inventar float.
 
 ## Cierre de fase
-- [ ] Plan y alcance aprobados por usuario.
-- [ ] Criterios por tarea con evidencia real; tests, lint y revisión.
+- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
+- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
 - [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] Actualizar status y riesgos/ADR; usuario aprueba cierre o pide correcciones.
+- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
 - [ ] No iniciar la fase siguiente sin nuevo permiso.
 
-Si no se cumple un criterio, registrar FAIL o BLOCKED, causa, alternativa y evidencia; no marcar PASS por suposición.
+Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.

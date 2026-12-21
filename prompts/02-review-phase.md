@@ -1,3 +1,5 @@
 # Prompt reutilizable — revisión independiente
 
-Revisa cambios de fase [N] contra CLAUDE.md y criterios de aceptación. No edites ni instales nada. Señala hallazgos por severidad con archivo/línea y reproducción. Comprueba especialmente anticipación, fills optimistas, riesgos, idempotencia, reconciliación, endpoint de simulación, datos/licencia y ausencia de secretos. Distingue tests observados de tests no ejecutados. Devuelve PASS/FAIL/BLOCKED por tarea, riesgos residuales y recomendación de aprobar o no; la aprobación corresponde al usuario.
+Revisa el change OpenSpec `[change-name]` contra sus specs, CLAUDE.md y `docs/openspec-tasks-mandatory-steps.md`. Usa un agente distinto del que implementó (`code-reviewer`, `risk-specialist` o `qa-engineer`). No edites ni instales nada.
+
+Señala hallazgos por severidad (🔴 bloqueante, 🟡 mejora, 🔵 nitpick) con archivo:línea y reproducción. Comprueba especialmente lookahead, fills optimistas, riesgo, Decimal/UTC, idempotencia, reconciliación, endpoint de simulación, datos/licencia, ausencia de secretos y tests que solo verifican mocks. Distingue tests observados de no ejecutados. Devuelve PASS/FAIL/BLOCKED por requisito de la spec, riesgos residuales y recomendación; la aprobación corresponde al usuario.

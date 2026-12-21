@@ -1,21 +1,27 @@
 # Fase 00 — Bootstrap
 
-**Objetivo:** Aprobar arquitectura y disponer de un proyecto local reproducible.
+**Objetivo:** Proyecto local reproducible con calidad automática y configuración validada. Sin UI (pasa a fase 4).
 
-**Estado:** PENDING_APPROVAL. Requiere aprobar fase 0 y cerrar dependencias del roadmap.
+**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
-| ID | Prioridad | Tarea | Criterio de aceptación verificable |
-|---|---|---|---|
-| T0.1 | P0 | Documentar decisiones pendientes y validar ADR | Plan aprobado; dependencias y mecanismo UI/worker justificados; no servicios externos. |
-| T0.2 | P0 | Inicializar pyproject Python 3.12 y entorno reproducible | Instalación local documentada, lock reproducible, sin secretos; dependencia por necesidad. |
-| T0.3 | P0 | Configurar Ruff, Pytest, estructura src y pipeline local | Un test mínimo real y lint pasan; tests no necesitan red; CI opcional según repositorio. |
-| T0.4 | P1 | UI Streamlit mínima y configuración validada | Etiqueta SIMULACIÓN; no conectividad broker; YAML inválido rechazado; documentación de arranque. |
+## Changes OpenSpec previstos
+| Change | Alcance | Estado |
+|---|---|---|
+| `bootstrap-project` | pyproject + uv lock, ruff, mypy strict, pytest con guard de red, carga/validación Pydantic de `config/*.yaml`, enum de entorno sin LIVE | PROPOSED |
+
+Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
+
+## Trazabilidad con el backlog original (v0.1)
+- T0.1 Decisiones pendientes y ADR → resuelto en ADR-009; mecanismo UI/worker se decide en fase 5.
+- T0.2 pyproject Python 3.12 y entorno reproducible.
+- T0.3 Ruff, Pytest, estructura src y pipeline local; tests sin red.
+- T0.4 (parcial) Configuración validada: YAML inválido rechazado. La UI Streamlit pasa a fase 4.
 
 ## Cierre de fase
-- [ ] Plan y alcance aprobados por usuario.
-- [ ] Criterios por tarea con evidencia real; tests, lint y revisión.
+- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
+- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
 - [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] Actualizar status y riesgos/ADR; usuario aprueba cierre o pide correcciones.
+- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
 - [ ] No iniciar la fase siguiente sin nuevo permiso.
 
-Si no se cumple un criterio, registrar FAIL o BLOCKED, causa, alternativa y evidencia; no marcar PASS por suposición.
+Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.

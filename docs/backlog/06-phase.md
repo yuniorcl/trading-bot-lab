@@ -1,21 +1,30 @@
-# Fase 06 — Manual e híbrido
+# Fase 06 — Alpaca Paper
 
-**Objetivo:** Gestión de posiciones sin interferencias.
+**Objetivo:** Primer acceso externo de ejecución, exclusivamente paper.
 
-**Estado:** PENDING_APPROVAL. Requiere aprobar fase 6 y cerrar dependencias del roadmap.
+**Estado:** PENDING_APPROVAL. El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
-| ID | Prioridad | Tarea | Criterio de aceptación verificable |
-|---|---|---|---|
-| T6.1 | P0 | Comandos manuales y ownership por símbolo | Solo uno activo; entrada/salida auditada y riesgo validado; no adopter implícito. |
-| T6.2 | P0 | Adoptar tras confirmación y seguir fills | Gestión stop/TP, OCO o fallback aprobado, parciales/rechazos, no sobrecierre. |
-| T6.3 | P0 | Handoff y cambio de modo seguro | Cancelar/reconciliar antes de transferir; cambio externo suspende bot; pruebas race. |
-| T6.4 | P1 | Pruebas de sesión regular y premarket condicionado | PM bloqueado hasta capacidad verificada; calendario, stop/TIF y target flat; informe si no posible. |
+## Changes OpenSpec previstos
+| Change | Alcance | Estado |
+|---|---|---|
+| `alpaca-paper-adapter` | Adaptador con host fijo, cuenta esperada comprobada, live rechazado y sin fallback | PROPOSED |
+| `paper-streams-reconciliation` | Streams, órdenes, reconciliación y retry seguro | PROPOSED |
+| `paper-status-dashboard` | Estado, feed, stale, bloqueos y E-stop en la UI | PROPOSED |
+
+Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
+
+## Trazabilidad con el backlog original (v0.1)
+- T5.1 Auditar documentación y aprobar acceso.
+- T5.2 Adaptador paper con guardas.
+- T5.3 Streams, órdenes y reconciliación.
+- T5.4 Smoke paper controlado por el usuario (aprobación separada).
+- T5.5 Dashboard de estado y alertas.
 
 ## Cierre de fase
-- [ ] Plan y alcance aprobados por usuario.
-- [ ] Criterios por tarea con evidencia real; tests, lint y revisión.
+- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
+- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
 - [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] Actualizar status y riesgos/ADR; usuario aprueba cierre o pide correcciones.
+- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
 - [ ] No iniciar la fase siguiente sin nuevo permiso.
 
-Si no se cumple un criterio, registrar FAIL o BLOCKED, causa, alternativa y evidencia; no marcar PASS por suposición.
+Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.

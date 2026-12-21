@@ -1,7 +1,7 @@
 # Arquitectura objetivo
 
 ## Diseño
-Monolito modular local; proceso worker del motor independiente de Streamlit. Una cola interna serializa eventos por sesión, con un único escritor de estado. Sin servidores adicionales inicialmente; la UI consulta snapshots y emite comandos por una interfaz controlada (decidir mecanismo en fase 0, por ejemplo una bandeja SQLite transaccional, con un solo escritor del estado de trading). Ningún rerun de Streamlit debe iniciar otro worker.
+Monolito modular local; proceso worker del motor independiente de Streamlit. Una cola interna serializa eventos por sesión, con un único escritor de estado. Sin servidores adicionales inicialmente; la UI consulta snapshots y emite comandos por una interfaz controlada (decidir mecanismo en fase 5 con ADR, por ejemplo una bandeja SQLite transaccional, con un solo escritor del estado de trading). Ningún rerun de Streamlit debe iniciar otro worker.
 
 ```mermaid
 flowchart TD
