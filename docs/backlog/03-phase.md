@@ -2,7 +2,7 @@
 
 **Objetivo:** Corte útil desde CSV hasta reporte reproducible con costes.
 
-**Estado:** IN_PROGRESS (aprobada por el usuario el 2026-12-22). El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
+**Estado:** PASS (cerrada con aprobación del usuario el 2026-12-22). El detalle (requisitos, diseño y tareas) vive en cada change de `openspec/changes/`.
 
 ## Changes OpenSpec previstos
 | Change | Alcance | Estado |
@@ -23,10 +23,22 @@ Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
 - T3.5 Pantalla de backtest → fase 4.
 
 ## Cierre de fase
-- [ ] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados.
-- [ ] Informes de calidad con evidencia real en cada change; ruff, mypy y pytest en verde.
-- [ ] Sin secretos, red no autorizada, adaptador live ni cambios fuera de alcance.
-- [ ] `docs/status.md` y ADR actualizados; el usuario aprueba el cierre o pide correcciones.
-- [ ] No iniciar la fase siguiente sin nuevo permiso.
+- [x] Changes de la fase aprobados, implementados, verificados (`/opsx:verify`) y archivados: los 5.
+- [x] Informes de calidad con evidencia real en cada change. En `main`: ruff OK, mypy strict OK (117 archivos), pytest 831 passed, `openspec validate --specs --strict` 25/25.
+- [x] Sin secretos (comprobado antes de cada commit), sin red en esta fase (la primera ejecución usó velas ya guardadas), sin adaptador live y sin cambios fuera de alcance.
+- [x] `docs/status.md` actualizado; sin ADR nuevos en la fase. El usuario aprueba el cierre el 2026-12-22.
+- [x] No se inicia la fase 4 sin nuevo permiso.
+
+**Qué entrega:** un backtest completo y reproducible. Va desde las velas guardadas y una watchlist point-in-time hasta el informe con costes, y lo lanza un solo comando (`make backtest`).
+
+**Sin resultado de estrategia todavía:** la primera ejecución (CSBR 2026-12-18) solo tenía 13 de 390 velas regulares, así que dio 0 trades. Hacen falta días completos de small caps activas seleccionadas en el momento. El primer paso de lo siguiente es descargarlos con `make fetch-bars`, con permiso para la llamada de red.
+
+**Pendientes que se heredan (no hechos en la fase 3):**
+- ADR de walk-forward y de un universo exploratorio líquido (SPY/AAPL): fase 8 o antes, si se aprueba.
+- Ajuste por eventos corporativos (FR02): las velas se descargan sin ajustar (`adjustment=raw`). Sigue pendiente.
+- `max_drawdown_budget` y bloqueos por horario de sesión en el riesgo: el drawdown ya se mide en el informe, pero no limita.
+- Comisiones de cada fill en un solo total, sin desglosar el locate.
+- Todo el estado vive en memoria; la persistencia llega en la fase 5.
+- Costes y locates son hipótesis: ninguna ejecución está certificada.
 
 Si un criterio no se cumple, registrar FAIL o BLOCKED con causa, alternativa y evidencia; nunca PASS por suposición.
