@@ -34,7 +34,7 @@
 
 - [x] 7.1 Run `make check` (offline container)
 - [x] 7.2 Reproducibility: convert the same recorded raw fixture twice through the CLI and compare CSV hashes
-- [ ] 7.3 First real download — ONLY with the user's `.env` in place and explicit approval of symbol/date: `make fetch-bars` then `make convert-bars`; record command, manifest status, counts and coverage (never credentials)
+- [x] 7.3 First real download — ONLY with the user's `.env` in place and explicit approval of symbol/date: `make fetch-bars` then `make convert-bars`; record command, manifest status, counts and coverage (never credentials)
 - [x] 7.4 Write `openspec/changes/alpaca-historical-bars/reports/YYYY-MM-DD-quality-verification.md`
 
 ## 8. Documentation (MANDATORY)
