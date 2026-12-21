@@ -6,7 +6,7 @@ Fecha: 2026-12-22. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 | 0 | PASS — cerrada 2026-12-21 | Change archivado `openspec/changes/archive/2026-12-21-bootstrap-project/` (informe en `reports/`); specs `project-config` y `environment-guard` |
 | 1 | PASS — cerrada 2026-12-21 | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); `alpaca-historical-bars` archivado (PASS, primera descarga real OK); `historical-store` archivado (PASS); `watchlist-universe` archivado (PASS) |
 | 2 | PASS — cerrada 2026-12-21 | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS); `simulated-execution-ledger` archivado (PASS); `hybrid-risk-manager-rule` archivado (PASS) |
-| 3 | IN_PROGRESS | `cost-model` archivado (PASS) |
+| 3 | IN_PROGRESS | `cost-model` archivado (PASS); `fill-model` implementado (PASS, pendiente verify/archive) |
 | 4–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | Broker | OUT_OF_SCOPE | Independencia del broker; se elige tras validar (ADR-011) |
 | Live | PROHIBIDO | No implementado |
@@ -41,3 +41,4 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 - 2026-12-21 — Fase 2 cerrada como PASS con aprobación del usuario. Evidencia: 4 changes archivados con informe; en `main`, ruff, mypy strict y 705 tests en verde; 19 specs válidos. La fase 3 no empieza sin nuevo permiso.
 - 2026-12-22 — Fase 3 iniciada con aprobación del usuario. Change `cost-model`, rama `feature/cost-model`. Costes de prueba aprobados; locate 1 % y shorts desbloqueados porque las estrategias principales son shorts (locates supuestos, modo exploratorio). `make check`: ruff OK, mypy strict OK, pytest 729 passed; 2 mutaciones detectadas. PASS.
 - 2026-12-22 — `cost-model`: commit 8cacb4c; verify sin problemas críticos ni avisos; archivado en `openspec/changes/archive/2026-12-21-cost-model/` (fecha que asigna el CLI); spec `cost-model` añadido.
+- 2026-12-22 — Change `fill-model`, rama `feature/fill-model`. El usuario aprueba una participación del 10 % y los costes dentro de `Fill.commission`. `make check`: ruff OK, mypy strict OK, pytest 765 passed; 5 mutaciones detectadas. PASS.

@@ -17,7 +17,8 @@ costs:
   adverse_slippage_bps: "10"
   # Locate: 1 % del precio de entrada por acción en short (solo para pruebas).
   locate_cost_bps: "100"
-  max_volume_participation_pct: null
+  # Participación máxima por vela: 10 % del volumen (hipótesis, usuario 2026-12-22).
+  max_volume_participation_pct: "10"
 short:
   availability_source: null
   # Hipótesis: siempre hay locate disponible (exige exploratory_scenarios_enabled).

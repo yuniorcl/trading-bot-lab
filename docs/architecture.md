@@ -63,7 +63,17 @@ MarketBar(symbol, open_at, close_at, available_at, OHLCV, feed); Quote(bid, ask,
 - `risk/`: `RiskPolicy.evaluate` decide sobre una intención a partir de entradas explícitas: `RiskSnapshot`, `CostEstimate` (o `None` si los costes se desconocen), precio de referencia y disponibilidad de cortos. Devuelve la decisión, el riesgo reservado y el desglose del cálculo. La pérdida diaria y la comprometida están en `risk/daily_loss.py`.
 - `domain/position.py` y `ledger/ledger.py`: posiciones por lotes FIFO, con P&L exacto y sin reversiones. `ExecutionLedger` es el único que escribe el estado en memoria. Registra cada orden con su evaluación de riesgo, sus estados y sus fills, y lleva reservas que se reducen con los fills parciales. Cada operación es atómica. Su `snapshot()` alimenta a `RiskPolicy`, y el equity no incluye las ganancias no realizadas.
 - `hybrid/plan.py` y `hybrid/rule.py`: gestor de salidas, una regla pura que sirve para estrategias automáticas y para entradas manuales. Un `ExitPlan` lleva stop absoluto, objetivos en R, salida por tiempo y breakeven opcional. En cada paso, `step()` devuelve las órdenes de salida que deberían estar activas (estado deseado). Los objetivos se disparan como un OCO simulado, con protección si el precio cruza el stop. El stop más todas las salidas nunca superan la posición. Si la posición cambia fuera del plan, el gestor se suspende y deja solo el stop limitado; también hay handoff. Convertir esas órdenes en `OrderIntent` es trabajo del runner de la fase 3.
-- El detalle está en los specs `trading-intents`, `order-lifecycle`, `virtual-clock`, `risk-sizing`, `daily-loss-guard`, `position-accounting`, `execution-ledger` y `hybrid-exit-rule`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.
+### Implementado (fase 3)
+- `risk/costs.py`: `cost_estimate()` convierte los costes de `backtest.yaml` (hipótesis aprobadas) en el estimado de riesgo. El spread va dentro del slippage y el locate es un porcentaje del precio. `short_availability()` solo da locate disponible bajo una suposición exploratoria explícita.
+- `backtest/fill_model.py`: `fill_orders()` llena las órdenes abiertas con cada vela cerrada.
+  - Las limitadas solo se llenan si el precio las atraviesa (tocarlas no basta).
+  - Los stops se llenan con coste adverso, y si hay hueco, al precio de apertura.
+  - Stops y órdenes a mercado van antes que las limitadas, y todas comparten un tope de volumen por vela.
+  - Con volumen 0 no hay fill.
+  - Los costes explícitos (comisión, tasas, locate) van en `Fill.commission`.
+  - Nunca se usan velas anteriores al envío de la orden.
+
+- El detalle está en los specs `trading-intents`, `order-lifecycle`, `virtual-clock`, `risk-sizing`, `daily-loss-guard`, `position-accounting`, `execution-ledger` `hybrid-exit-rule`, `cost-model` y `fill-model`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.
 
 ## Ciclo de órdenes y posiciones
 Intent → RESERVED/REJECTED → SUBMIT_PENDING → ACK/UNKNOWN → PARTIALLY_FILLED → FILLED/CANCELLED/REJECTED/EXPIRED. Cancel/replace pueden competir con fills; aceptar fills tardíos y recalcular posición. UNKNOWN no equivale a cancelada ni permite reintento ciego. Identificador cliente persistido antes de enviar; deduplicar eventos por ID de broker, recuperar tras reinicio con snapshot y comparar reservas. Estado de posición solo se actualiza con fills confirmados o reconciliación auditada. Preparar manejo de parciales, cancelaciones y cruces de cero; rechazar reversión accidental.
