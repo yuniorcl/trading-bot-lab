@@ -23,7 +23,7 @@ Phase 1, first change. Phase 0 left a validated configuration and a containerise
 ## Decisions
 
 ### D1. `MarketBar` is a frozen dataclass in the domain, validated in `__post_init__`
-`@dataclass(frozen=True, slots=True)` in `domain/market_bar.py`, with no Pydantic. The domain stays framework-free (CLAUDE.md), and construction is the only path, so the invariants hold everywhere. Validation raises `InvalidBarError(rule: str)` and never coerces values: a naive or non-UTC datetime, a float price or a negative volume is an upstream bug that must surface. A runtime `isinstance` check guards `Decimal` and `int`, because mypy cannot see what the importer builds from text.
+`@dataclass(frozen=True, slots=True)` in `domain/market_bar.py`, with no Pydantic. The domain stays framework-free (CLAUDE.md), and construction is the only path, so the invariants hold everywhere. Validation raises `InvalidBarError` with a message naming the violated rule and never coerces values: a naive or non-UTC datetime, a float price, a text timeframe or a negative volume is an upstream bug that must surface. Runtime `isinstance` checks guard `Timeframe`, `Decimal` and `int`, because mypy cannot see what the importer builds from text.
 - *Alternative:* a Pydantic model. Rejected: it coerces by default, its validation cost on millions of bars needs justifying, and it puts a framework in the domain.
 
 ### D2. Three timestamps, availability is explicit

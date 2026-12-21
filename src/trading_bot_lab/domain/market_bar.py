@@ -63,6 +63,8 @@ class MarketBar:
             raise InvalidBarError("feed must not be empty")
 
     def _check_timestamps(self) -> None:
+        if not isinstance(self.timeframe, Timeframe):
+            raise InvalidBarError(f"timeframe must be a Timeframe, got {self.timeframe!r}")
         for name in ("open_at", "close_at", "available_at"):
             _require_utc(name, getattr(self, name))
         if self.close_at - self.open_at != self.timeframe.duration:

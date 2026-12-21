@@ -111,6 +111,12 @@ def test_should_reject_bar_when_feed_is_empty() -> None:
 # --- Timeframe ------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("timeframe", ["1m", "15m", None])
+def test_should_reject_bar_when_timeframe_is_not_a_timeframe(timeframe: object) -> None:
+    with pytest.raises(InvalidBarError, match="timeframe"):
+        _bar(timeframe=timeframe)
+
+
 def test_should_reject_bar_when_close_does_not_match_timeframe_duration() -> None:
     with pytest.raises(InvalidBarError, match="close_at"):
         _bar(close_at=OPEN_AT + timedelta(minutes=2), available_at=OPEN_AT + timedelta(minutes=2))

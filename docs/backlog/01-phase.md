@@ -7,7 +7,7 @@
 ## Changes OpenSpec previstos
 | Change | Alcance | Estado |
 |---|---|---|
-| `market-bar-contract` | Contrato Bar (UTC, available_at, OHLCV Decimal), calendario ET con DST, fixtures sintéticos etiquetados | IMPLEMENTED |
+| `market-bar-contract` | Contrato Bar (UTC, available_at, OHLCV Decimal), calendario ET con DST, fixtures sintéticos etiquetados | ARCHIVED |
 | `csv-import-validation` | Importador y validador CSV, cuarentena, reporte de cobertura y gaps | PROPOSED |
 | `historical-store` | Parquet raw/normalizado, manifest con hash, agregación 5m sin vela parcial, DuckDB de solo lectura | PROPOSED |
 | `watchlist-universe` | Watchlist point-in-time con timestamp de selección | PROPOSED |
