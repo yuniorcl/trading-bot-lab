@@ -5,6 +5,15 @@ CSV inicial: symbol, timestamp (UTC ISO8601), open, high, low, close, volume; do
 
 Dataset de universo: tickers y fecha seleccionados, corporate actions (splits/reverse splits, cambios de símbolo, delistings), float y catalyst point-in-time cuando exista. Guardar precios sin ajustar para ejecución; comparativas ajustadas documentadas con ratios y fechas efectivas. Evitar supervivencia y seleccionar ganadores conocidos. Documentar cobertura y licencia; no extraer datos de TradingView por métodos no autorizados.
 
+## CSV canónico v1 (`bar-csv/1`)
+Formato propio del lab, independiente del proveedor (ADR-010). Cada fuente (Alpaca primero) se convierte a él; el importador solo lee este formato. Spec: `bar-csv-import` y `data-coverage-report`.
+
+- Cabecera exacta, en este orden: `symbol,timeframe,open_at_utc,open,high,low,close,volume,feed`. UTF-8; un solo timeframe (`1m` o `5m`) por archivo.
+- `open_at_utc`: apertura de la vela en ISO 8601 con designador UTC explícito (`+00:00` o `Z`); otro offset o una hora sin zona va a cuarentena. `close_at` se deriva del timeframe.
+- Precios en decimal exacto; volumen entero no negativo; `feed` declara el origen (`SIP`, `IEX`, `SYNTHETIC`...).
+- Archivo rechazado entero (código 1) por cabecera, codificación, archivo vacío o timeframes mezclados. Fila a cuarentena (código 2), nunca reparada: valor inválido, invariante de `MarketBar`, duplicado (exacto: se conserva el primero; en conflicto: todas), fuera de 04:00–20:00 ET de un día de mercado o fuera de la cobertura del calendario.
+- `make import-csv FILE=<csv> OUT=<dir>` escribe `report.json` (determinista: SHA-256 del archivo, contadores, feeds, cobertura y huecos de sesión regular por símbolo y día) y `quarantine.csv` (`line,reason,raw`). No sobrescribe. Un hueco es un dato ausente, no un halt.
+
 ## TradingView
 Usar Pine Script y Strategy Tester para hipótesis técnicas, Bar Replay para revisar ejemplos. Registrar símbolo/fecha, feed, timeframe, sesión, settings, comisiones, indicadores y versión Pine. Comparar señales con Python con barras equivalentes; explicar diferencias de VWAP, timezone, volumen, fills. No depender de webhooks ni de exportación masiva. Verificar plan y capacidades reales si se plantea una integración.
 

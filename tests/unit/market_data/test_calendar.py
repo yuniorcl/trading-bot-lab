@@ -13,11 +13,6 @@ from trading_bot_lab.market_data.calendar import (
 NEW_YORK = ZoneInfo("America/New_York")
 
 
-@pytest.fixture(scope="module")
-def calendar() -> UsEquityCalendar:
-    return UsEquityCalendar()
-
-
 def _utc(year: int, month: int, day: int, hour: int, minute: int, second: int = 0) -> datetime:
     return datetime(year, month, day, hour, minute, second, tzinfo=UTC)
 

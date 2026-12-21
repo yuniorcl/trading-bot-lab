@@ -4,7 +4,7 @@ Fecha: 2026-12-21. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 | Fase | Estado | Evidencia |
 |---|---|---|
 | 0 | PASS — cerrada 2026-12-21 | Change archivado `openspec/changes/archive/2026-12-21-bootstrap-project/` (informe en `reports/`); specs `project-config` y `environment-guard` |
-| 1 | IN_PROGRESS | `market-bar-contract` archivado (PASS); quedan `csv-import-validation`, `historical-store`, `watchlist-universe` |
+| 1 | IN_PROGRESS | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); quedan `alpaca-historical-bars`, `historical-store`, `watchlist-universe` |
 | 2–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | DAS SIM | OUT_OF_SCOPE_PENDING_REVIEW | Pendiente proveedor |
 | Live | PROHIBIDO | No implementado |
@@ -17,3 +17,5 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 - 2026-12-21 — `/opsx:verify` sin issues críticos (3 diferencias menores de design.md alineadas con el código). `/opsx:archive`: specs `project-config` y `environment-guard` creadas en `openspec/specs/`. Fase 0 cerrada con aprobación del usuario.
 - 2026-12-21 — Fase 1, change `market-bar-contract`, rama `feature/market-bar-contract`. Dependencias aprobadas: exchange-calendars 4.13.4 + tzdata 2026.6 (solo contenedor). `make check`: ruff OK, mypy strict OK, pytest 72 passed, sin red. PASS. Limitación: cobertura del calendario 2018-01-02..2027-12-21.
 - 2026-12-21 — `/opsx:verify` de `market-bar-contract`: 1 warning corregido (timeframe de texto → InvalidBarError), 75 passed. Archivado; specs `market-bar` y `market-calendar` en `openspec/specs/`.
+- 2026-12-21 — ADR-010 aceptado: Alpaca Market Data como primera fuente real (solo descarga, histórico SIP en plan Basic), CSV canónico propio. Change `csv-import-validation`, rama `feature/csv-import-validation`: importador `bar-csv/1`, cuarentena, cobertura y huecos por día, CLI `make import-csv`. `make check`: ruff OK, mypy strict OK, pytest 116 passed, sin red. Reproducibilidad: mismo SHA-256 de `report.json` en dos ejecuciones. PASS.
+- 2026-12-21 — `/opsx:verify` de `csv-import-validation`: 1 warning corregido (precios no decimales simples, p. ej. `2_10` → 210, ahora a cuarentena), 120 passed. Archivado; specs `bar-csv-import` y `data-coverage-report` en `openspec/specs/`.
