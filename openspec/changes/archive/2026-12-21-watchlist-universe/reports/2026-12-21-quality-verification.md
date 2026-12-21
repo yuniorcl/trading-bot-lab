@@ -33,5 +33,10 @@ make check-watchlist FILE=data/watchlists/example-hindsight.csv      # exit 1
 ## Trazabilidad
 Los 11 escenarios del spec `watchlist` tienen test en `test_watchlist.py` y `test_watchlist_cli.py`, sin mocks y con el calendario XNYS real.
 
+## Verify (`/opsx:verify`)
+
+- Completitud: 9/9 tareas; 5 requisitos y 11 escenarios con test. Sin divergencias con spec ni design.
+- SUGGESTION (no aplicada): un CSV guardado desde Excel como «CSV UTF-8» lleva BOM y se rechaza con «header must be exactly» aunque la cabecera parezca idéntica (comprobado con `make check-watchlist`). Es fail closed, pero el mensaje confunde. Propuesta: aceptar BOM (`utf-8-sig`) o nombrarlo en el error, en watchlist y en `bar-csv/1` a la vez, en un change propio.
+
 ## Resultado
 PASS.

@@ -11,7 +11,7 @@
 | `csv-import-validation` | Importador y validador del CSV canónico del lab, cuarentena, reporte de cobertura y gaps | ARCHIVED |
 | `alpaca-historical-bars` | Descarga de velas 1m de Alpaca Market Data (raw inmutable + CSV canónico), feed declarado; tests con respuestas simuladas (ADR-010) | ARCHIVED |
 | `historical-store` | Parquet raw/normalizado, manifest con hash, agregación 5m sin vela parcial, DuckDB de solo lectura | ARCHIVED |
-| `watchlist-universe` | Watchlist point-in-time con timestamp de selección | IMPLEMENTED (pendiente verify/archive) |
+| `watchlist-universe` | Watchlist point-in-time con timestamp de selección | ARCHIVED |
 
 Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
 
