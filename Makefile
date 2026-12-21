@@ -57,5 +57,10 @@ backtest: ## Run a strategy on stored bars (no network): make backtest RUN=<id> 
 	$(OFFLINE) python -m trading_bot_lab.backtest --run-id "$(RUN)" --watchlist "$(WATCHLIST)" --strategy "$(STRATEGY)" \
 		--store "$(or $(STORE),data/store)" --out "$(or $(OUT),reports/backtests)" --commit "$$(git rev-parse --short HEAD)$$(git diff --quiet HEAD || echo -dirty)"
 
+replay: ## Replay bar by bar, interactive (no network): make replay WATCHLIST=data/watchlists/... STRATEGY=config/strategies/... [BOT=on|off]
+	@test -n "$(WATCHLIST)" -a -n "$(STRATEGY)" || (echo "usage: make replay WATCHLIST=<csv> STRATEGY=<yaml> [BOT=on|off]" && exit 1)
+	$(COMPOSE) run --rm -it test uv run --no-sync python -m trading_bot_lab.replay --watchlist "$(WATCHLIST)" --strategy "$(STRATEGY)" \
+		--bot "$(or $(BOT),on)" --store "$(or $(STORE),data/store)" --out "$(or $(OUT),reports/replays)" --commit "$$(git rev-parse --short HEAD)$$(git diff --quiet HEAD || echo -dirty)"
+
 shell: ## Interactive shell in the dev container
 	$(ONLINE) bash

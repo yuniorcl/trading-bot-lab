@@ -7,15 +7,16 @@ import argparse
 import hashlib
 import sys
 from collections.abc import Sequence
+from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 
 from trading_bot_lab.backtest.manifest import build_manifest
 from trading_bot_lab.backtest.metrics import compute_metrics, entry_stats
 from trading_bot_lab.backtest.report import write_report
-from trading_bot_lab.backtest.runner import BacktestSettings, run_backtest
+from trading_bot_lab.backtest.runner import BacktestResult, BacktestSettings, run_backtest
 from trading_bot_lab.backtest.trades import trades_of
-from trading_bot_lab.config import ConfigError, load_lab_config
+from trading_bot_lab.config import ConfigError, LabConfig, load_lab_config
 from trading_bot_lab.domain.market_bar import MarketBar, Timeframe
 from trading_bot_lab.market_data.calendar import UsEquityCalendar
 from trading_bot_lab.market_data.store import StoreError, load_bars
@@ -23,7 +24,7 @@ from trading_bot_lab.market_data.watchlist import Watchlist, WatchlistError, loa
 from trading_bot_lab.risk.costs import cost_estimate
 from trading_bot_lab.risk.limits import RiskLimits, RiskLimitsError
 from trading_bot_lab.risk.policy import short_availability
-from trading_bot_lab.strategies.config import load_lower_high_short_config
+from trading_bot_lab.strategies.config import LowerHighShortConfig, load_lower_high_short_config
 from trading_bot_lab.strategies.lower_high_short import LowerHighShort
 
 EXIT_OK = 0
@@ -69,37 +70,56 @@ def main(argv: Sequence[str] | None = None) -> int:
     return EXIT_OK
 
 
-def run(
-    *,
-    run_id: str,
-    watchlist_path: Path,
-    strategy_path: Path,
-    commit: str,
-    config_dir: Path,
-    store: Path,
-    out_dir: Path,
-) -> str:
+@dataclass(frozen=True, slots=True)
+class RunInputs:
+    """Everything a backtest or a replay needs, loaded and validated (no network)."""
+
+    lab: LabConfig
+    strategy_config: LowerHighShortConfig
+    watchlist: Watchlist
+    calendar: UsEquityCalendar
+    bars: list[MarketBar]
+    fingerprint: str
+    missing: list[str]
+    settings: BacktestSettings
+
+
+def load_inputs(
+    *, run_id: str, watchlist_path: Path, strategy_path: Path, config_dir: Path, store: Path
+) -> RunInputs:
     lab = load_lab_config(config_dir)
     strategy_config = load_lower_high_short_config(strategy_path)
     calendar = UsEquityCalendar()
     watchlist = load_watchlist(watchlist_path, calendar=calendar)
     bars, fingerprint, missing = _load_universe(watchlist, store, calendar)
-
     participation = lab.backtest.costs.max_volume_participation_pct
     if participation is None:
         raise BacktestInputError("costs.max_volume_participation_pct is unknown")
-    initial_equity = lab.risk.initial_equity
     settings = BacktestSettings(
         run_id=run_id,
-        initial_equity=initial_equity,
+        initial_equity=lab.risk.initial_equity,
         limits=RiskLimits.from_config(lab.risk),
         costs=cost_estimate(lab.backtest.costs),
         participation_pct=participation,
         short_availability=short_availability(lab.backtest.short),
     )
-    strategy = LowerHighShort(strategy_config, watchlist.is_eligible)
-    result = run_backtest(bars, strategy, settings, calendar)
-    book = trades_of(result, bars)
+    return RunInputs(
+        lab, strategy_config, watchlist, calendar, bars, fingerprint, missing, settings
+    )
+
+
+def save_report(
+    inputs: RunInputs,
+    result: BacktestResult,
+    *,
+    strategy_id: str,
+    strategy_version: str,
+    commit: str,
+    out_dir: Path,
+) -> str:
+    """Write the six report files of a run and return a one-line-per-fact summary."""
+    initial_equity = inputs.settings.initial_equity
+    book = trades_of(result, inputs.bars)
     metrics = compute_metrics(
         book.closed,
         equity=result.equity,
@@ -107,12 +127,12 @@ def run(
         entries=entry_stats(result),
     )
     manifest = build_manifest(
-        run_id=run_id,
-        strategy_id=strategy.strategy_id,
-        strategy_version=strategy.version,
-        risk=lab.risk,
-        backtest=lab.backtest,
-        dataset_fingerprint=fingerprint,
+        run_id=inputs.settings.run_id,
+        strategy_id=strategy_id,
+        strategy_version=strategy_version,
+        risk=inputs.lab.risk,
+        backtest=inputs.lab.backtest,
+        dataset_fingerprint=inputs.fingerprint,
         code_commit=commit,
     )
     write_report(
@@ -123,7 +143,43 @@ def run(
         result=result,
         initial_equity=initial_equity,
     )
-    return _summary(out_dir, len(bars), metrics.closed_trades, len(book.open), metrics.net, missing)
+    return _summary(
+        out_dir,
+        len(inputs.bars),
+        metrics.closed_trades,
+        len(book.open),
+        metrics.net,
+        inputs.missing,
+    )
+
+
+def run(
+    *,
+    run_id: str,
+    watchlist_path: Path,
+    strategy_path: Path,
+    commit: str,
+    config_dir: Path,
+    store: Path,
+    out_dir: Path,
+) -> str:
+    inputs = load_inputs(
+        run_id=run_id,
+        watchlist_path=watchlist_path,
+        strategy_path=strategy_path,
+        config_dir=config_dir,
+        store=store,
+    )
+    strategy = LowerHighShort(inputs.strategy_config, inputs.watchlist.is_eligible)
+    result = run_backtest(inputs.bars, strategy, inputs.settings, inputs.calendar)
+    return save_report(
+        inputs,
+        result,
+        strategy_id=strategy.strategy_id,
+        strategy_version=strategy.version,
+        commit=commit,
+        out_dir=out_dir,
+    )
 
 
 def _load_universe(
