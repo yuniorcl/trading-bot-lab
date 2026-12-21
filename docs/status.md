@@ -5,7 +5,8 @@ Fecha: 2026-12-21. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 |---|---|---|
 | 0 | PASS — cerrada 2026-12-21 | Change archivado `openspec/changes/archive/2026-12-21-bootstrap-project/` (informe en `reports/`); specs `project-config` y `environment-guard` |
 | 1 | PASS — cerrada 2026-12-21 | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); `alpaca-historical-bars` archivado (PASS, primera descarga real OK); `historical-store` archivado (PASS); `watchlist-universe` archivado (PASS) |
-| 2–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
+| 2 | IN_PROGRESS | `domain-core-models` implementado (PASS, pendiente verify/archive) |
+| 3–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | DAS SIM | OUT_OF_SCOPE_PENDING_REVIEW | Pendiente proveedor |
 | Live | PROHIBIDO | No implementado |
 
@@ -27,3 +28,4 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 - 2026-12-21 — Change `watchlist-universe`, rama `feature/watchlist-universe`: watchlist `watchlist/1` con hora de selección, rechazo de selección retrospectiva y float futuro, elegibilidad point-in-time, hash. `make check`: ruff OK, mypy strict OK, pytest 242 passed. PASS.
 - 2026-12-21 — `/opsx:verify` de `watchlist-universe`: sin issues críticos ni warnings; 1 sugerencia (BOM de Excel). Archivado; spec `watchlist` en `openspec/specs/`. Los 5 changes previstos de la fase 1 están archivados; cierre de fase pendiente de aprobación del usuario.
 - 2026-12-21 — Cierre de la fase 1 aprobado por el usuario. Criterios de `docs/backlog/01-phase.md` comprobados con evidencia (5 informes PASS en Git, 242 passed, sin secretos ni código live, ADR-009/010 aceptados). Fase 1: PASS. La fase 2 requiere nuevo permiso.
+- 2026-12-21 — Fase 2 aprobada por el usuario. Change `domain-core-models`, rama `feature/domain-core-models`: intents, decisión de riesgo, ciclo de vida de la orden con fills, reloj virtual y cola de eventos. Revisión de desvío frente a requirements: se añade el origen del intent (NFR03); queda pendiente el ajuste por eventos corporativos (FR02), propuesto para la fase 3. Sin dependencias nuevas. `make check`: ruff OK, mypy strict OK, pytest 387 passed. PASS.
