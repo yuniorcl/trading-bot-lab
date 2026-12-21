@@ -5,8 +5,10 @@ description = "Local lab to research, backtest, replay and paper-trade intraday 
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "exchange-calendars>=4.13.4",
     "pydantic>=2.14.4",
     "pyyaml>=6.0.5",
+    "tzdata>=2026.6",
 ]
 
 [dependency-groups]
@@ -49,3 +51,7 @@ warn_required_dynamic_aliases = true
 [tool.pytest.ini_options]
 addopts = "-q --strict-markers"
 testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+module = ["exchange_calendars", "exchange_calendars.*"]
+ignore_missing_imports = true
