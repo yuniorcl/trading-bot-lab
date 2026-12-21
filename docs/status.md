@@ -7,7 +7,7 @@ Fecha: 2026-12-22. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 | 1 | PASS — cerrada 2026-12-21 | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); `alpaca-historical-bars` archivado (PASS, primera descarga real OK); `historical-store` archivado (PASS); `watchlist-universe` archivado (PASS) |
 | 2 | PASS — cerrada 2026-12-21 | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS); `simulated-execution-ledger` archivado (PASS); `hybrid-risk-manager-rule` archivado (PASS) |
 | 3 | PASS | `cost-model` archivado (PASS); `fill-model` archivado (PASS); `backtest-runner` archivado (PASS); `backtest-metrics-report` archivado (PASS); `first-strategy-hypothesis` archivado (PASS) |
-| 4 | IN_PROGRESS | `market-replay` implementado (PASS, pendiente verify/archive) |
+| 4 | IN_PROGRESS | `market-replay` archivado (PASS) |
 | 5–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | Broker | OUT_OF_SCOPE | Independencia del broker; se elige tras validar (ADR-011) |
 | Live | PROHIBIDO | No implementado |
@@ -53,3 +53,4 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 - 2026-12-22 — Fase 3 cerrada como PASS con aprobación del usuario. Evidencia: 5 changes archivados con informe; en `main`, ruff, mypy strict y 831 tests en verde; 25 specs válidos. Sin resultado de estrategia por datos insuficientes (CSBR 13/390 velas); pendientes heredados listados en `docs/backlog/03-phase.md`. La fase 4 no empieza sin nuevo permiso.
 - 2026-12-22 — Fase 4 iniciada con aprobación del usuario. Change `market-replay` propuesto en la rama `feature/market-replay` (artefactos pendientes de aprobación).
 - 2026-12-22 — Change `market-replay`. El usuario aprueba D1 (un solo motor), D2 (entradas manuales entre velas) y D3 (`flat` a mercado). `make check`: ruff OK, mypy strict OK, pytest 849 passed; 7/7 mutaciones detectadas (1 tras añadir un test). Prueba de humo con CSBR: short manual con fills parciales por poco volumen y `flat`. PASS.
+- 2026-12-22 — `market-replay`: commit 12f3f9e; verify sin problemas críticos ni avisos; archivado en `openspec/changes/archive/2026-12-21-market-replay/`; spec `market-replay` añadido y `backtest-runner` actualizado (sesión avanzable).

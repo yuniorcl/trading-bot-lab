@@ -7,7 +7,7 @@
 ## Changes OpenSpec previstos
 | Change | Alcance | Estado |
 |---|---|---|
-| `market-replay` | Reloj controlable (pausa/avance/hasta instante), misma secuencia que el backtest, entradas manuales simuladas locales | IMPLEMENTED (pendiente verify/archive) |
+| `market-replay` | Reloj controlable (pausa/avance/hasta instante), misma secuencia que el backtest, entradas manuales simuladas locales | ARCHIVED |
 | `dashboard-readonly` | Streamlit con etiqueta SIMULACIÓN: runs, supuestos, comparación, gráfico 1m/5m con señal/orden/fill | PROPOSED |
 
 Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
