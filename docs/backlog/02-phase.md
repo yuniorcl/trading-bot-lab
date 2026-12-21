@@ -9,7 +9,7 @@
 |---|---|---|
 | `domain-core-models` | Signal, OrderIntent, RiskDecision, Order, Fill; reloj virtual y cola de eventos ordenada (Position pasa al ledger) | ARCHIVED |
 | `risk-sizing-policy` | Sizing LONG/SHORT con costes, reservas, máx. 2 símbolos y 25 % por posición, pérdida diaria latched, sin promediar (fórmula D4 aprobada por el usuario) | ARCHIVED |
-| `simulated-execution-ledger` | Fills simulados en memoria: parciales, cancelación, cruce de cero y reversión rechazada; ledger coherente | PROPOSED |
+| `simulated-execution-ledger` | Ledger en memoria: posiciones FIFO, fills parciales, cancelación, cruce de cero y reversión rechazados, reservas y snapshot para el riesgo | ARCHIVED |
 | `hybrid-risk-manager-rule` | Risk Manager híbrido como regla pura: stop, objetivos en R, parciales sin exceder qty | PROPOSED |
 
 Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.

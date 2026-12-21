@@ -88,11 +88,23 @@ class RiskSnapshot:
             rows = getattr(self, name)
             if not isinstance(rows, tuple) or not all(isinstance(row, kind) for row in rows):
                 raise InvalidSnapshotError(f"{name} must be a tuple of {kind.__name__}")
-        repeated = [symbol for symbol, times in Counter(self._entry_symbols()).items() if times > 1]
-        if repeated:
-            raise InvalidSnapshotError(
-                f"one row per symbol across open positions and pending entries: {repeated}"
-            )
+        for name, rows in (
+            ("open_positions", self.open_positions),
+            ("pending_entries", self.pending_entries),
+        ):
+            repeated = [
+                symbol for symbol, times in Counter(row.symbol for row in rows).items() if times > 1
+            ]
+            if repeated:
+                raise InvalidSnapshotError(f"one row per symbol in {name}: {repeated}")
+        # A partially filled entry is both an open position and a pending entry (same direction).
+        for entry in self.pending_entries:
+            position = self.position(entry.symbol)
+            if position is not None and position.direction is not entry.direction:
+                raise InvalidSnapshotError(
+                    f"{entry.symbol}: pending {entry.direction} entry against an open "
+                    f"{position.direction} position"
+                )
         for symbol, closing in self._pending_close_quantities().items():
             position = self.position(symbol)
             if position is None or closing > position.quantity:
@@ -104,7 +116,7 @@ class RiskSnapshot:
     def symbols_in_use(self) -> frozenset[str]:
         return frozenset(self._entry_symbols())
 
-    def _entry_symbols(self) -> list[str]:
+    def _entry_symbols(self) -> list[str]:  # symbols may repeat across both collections
         return [row.symbol for row in self.open_positions] + [
             row.symbol for row in self.pending_entries
         ]

@@ -132,11 +132,28 @@ def test_should_reject_snapshot_when_a_field_is_invalid(overrides: dict[str, obj
         snapshot(**overrides)
 
 
-def test_should_reject_snapshot_when_a_symbol_repeats() -> None:
+def test_should_reject_snapshot_when_a_symbol_repeats_within_a_collection() -> None:
     with pytest.raises(InvalidSnapshotError, match="CSBR"):
         snapshot(open_positions=(long_position(), long_position()))
+    with pytest.raises(InvalidSnapshotError, match="WXYZ"):
+        snapshot(pending_entries=(pending_entry(), pending_entry()))
+
+
+def test_should_accept_a_partially_filled_entry_as_position_and_pending_entry() -> None:
+    state = snapshot(
+        open_positions=(long_position(quantity=20),),
+        pending_entries=(pending_entry(symbol="CSBR"),),
+    )
+
+    assert state.symbols_in_use == frozenset({"CSBR"})
+
+
+def test_should_reject_snapshot_when_position_and_pending_entry_have_opposite_directions() -> None:
     with pytest.raises(InvalidSnapshotError, match="CSBR"):
-        snapshot(open_positions=(long_position(),), pending_entries=(pending_entry(symbol="CSBR"),))
+        snapshot(
+            open_positions=(short_position(symbol="CSBR"),),
+            pending_entries=(pending_entry(symbol="CSBR"),),
+        )
 
 
 def test_should_reject_snapshot_when_pending_closes_exceed_the_position() -> None:
