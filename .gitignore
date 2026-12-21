@@ -13,7 +13,7 @@ build/
 dist/
 *.egg-info/
 data/
-reports/
+/reports/
 logs/
 *.db
 *.db-*

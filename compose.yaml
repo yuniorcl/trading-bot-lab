@@ -1,5 +1,6 @@
 # Dev containers. `lab` has network only to resolve/download dependencies;
 # `test` runs every quality gate with no network at all.
+# `fetch` is the only service that receives the Alpaca data keys (from .env, ADR-010).
 x-lab: &lab
   build:
     context: .
@@ -18,6 +19,10 @@ services:
   test:
     <<: *lab
     network_mode: none
+
+  fetch:
+    <<: *lab
+    env_file: .env
 
 volumes:
   venv:

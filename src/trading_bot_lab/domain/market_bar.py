@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from enum import StrEnum
 
-_SYMBOL_PATTERN = re.compile(r"[A-Z0-9][A-Z0-9.\-]*")
+SYMBOL_PATTERN = re.compile(r"[A-Z0-9][A-Z0-9.\-]*")
 
 
 class InvalidBarError(ValueError):
@@ -57,7 +57,7 @@ class MarketBar:
         return self.available_at <= as_of
 
     def _check_identity(self) -> None:
-        if not _SYMBOL_PATTERN.fullmatch(self.symbol):
+        if not SYMBOL_PATTERN.fullmatch(self.symbol):
             raise InvalidBarError(f"symbol {self.symbol!r} must be upper case A-Z, 0-9, '.' or '-'")
         if not self.feed:
             raise InvalidBarError("feed must not be empty")
