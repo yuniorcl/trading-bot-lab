@@ -72,8 +72,17 @@ MarketBar(symbol, open_at, close_at, available_at, OHLCV, feed); Quote(bid, ask,
   - Con volumen 0 no hay fill.
   - Los costes explícitos (comisión, tasas, locate) van en `Fill.commission`.
   - Nunca se usan velas anteriores al envío de la orden.
+- `backtest/strategy.py`: el contrato `Strategy`. La estrategia recibe la vela cerrada y solo el historial ya conocido de ese símbolo, y devuelve `EntryProposal`. Los ids y las horas los pone el runner.
+- `backtest/runner.py`: `run_backtest()` recorre las velas de la sesión regular en orden `(available_at, símbolo)`. En cada vela, siempre en este orden:
+  1. reloj y sesión (al cambiar de día caducan las órdenes DAY);
+  2. fills, con el stop adjunto evaluado en la misma vela de la entrada;
+  3. valoración al extremo adverso y bloqueo diario;
+  4. salidas: el gestor híbrido se valora al cierre y se reconcilia con las órdenes vivas;
+  5. entradas: estrategia y luego riesgo.
 
-- El detalle está en los specs `trading-intents`, `order-lifecycle`, `virtual-clock`, `risk-sizing`, `daily-loss-guard`, `position-accounting`, `execution-ledger` `hybrid-exit-rule`, `cost-model` y `fill-model`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.
+  Devuelve órdenes, fills, decisiones de riesgo, curva de equity y estado final. Es determinista.
+
+- El detalle está en los specs `trading-intents`, `order-lifecycle`, `virtual-clock`, `risk-sizing`, `daily-loss-guard`, `position-accounting`, `execution-ledger` `hybrid-exit-rule`, `cost-model`, `fill-model` y `backtest-runner`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.
 
 ## Ciclo de órdenes y posiciones
 Intent → RESERVED/REJECTED → SUBMIT_PENDING → ACK/UNKNOWN → PARTIALLY_FILLED → FILLED/CANCELLED/REJECTED/EXPIRED. Cancel/replace pueden competir con fills; aceptar fills tardíos y recalcular posición. UNKNOWN no equivale a cancelada ni permite reintento ciego. Identificador cliente persistido antes de enviar; deduplicar eventos por ID de broker, recuperar tras reinicio con snapshot y comparar reservas. Estado de posición solo se actualiza con fills confirmados o reconciliación auditada. Preparar manejo de parciales, cancelaciones y cruces de cero; rechazar reversión accidental.
