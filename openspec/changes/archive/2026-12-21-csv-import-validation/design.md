@@ -32,7 +32,7 @@ Phase 1. `market-bar` and `market-calendar` exist. ADR-010 makes Alpaca the firs
 The importer never raises for a single bad row, so one corrupt line does not hide the quality of the rest. It never repairs a value either (fail closed, CLAUDE.md).
 
 ### D3. Strict parsing helpers
-- Prices: `Decimal(text)`, rejecting non-finite values (`NaN`, `Infinity`) and empty strings. The `MarketBar` invariants then check positivity.
+- Prices: plain decimals only (`[0-9]+(\.[0-9]+)?`), then `Decimal(text)`. `Decimal()` alone accepts `2_10` (= 210), exponents, signs, whitespace, `NaN` and `Infinity`; all of them are quarantined. The `MarketBar` invariants then check positivity.
 - Volume: digits only (`str.isdigit()` after stripping), so `1500.5` and `-1` fail.
 - Timestamp: `datetime.fromisoformat`, requiring `utcoffset() == 0`, then normalised to `UTC`. A naive timestamp or another offset is quarantined: conversion is the source adapter's job.
 

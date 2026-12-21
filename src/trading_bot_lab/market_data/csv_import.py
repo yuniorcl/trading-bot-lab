@@ -8,9 +8,10 @@ with its reason and never repaired.
 import csv
 import hashlib
 import io
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from pathlib import Path
 
 from trading_bot_lab.domain.market_bar import InvalidBarError, MarketBar, Timeframe
@@ -29,6 +30,9 @@ CANONICAL_HEADER = (
     "volume",
     "feed",
 )
+
+
+_PLAIN_DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?")
 
 
 class BarFileError(ValueError):
@@ -232,13 +236,10 @@ def _parse_utc(column: str, text: str) -> datetime:
 
 
 def _parse_decimal(column: str, text: str) -> Decimal:
-    try:
-        value = Decimal(text)
-    except InvalidOperation as error:
-        raise _RowError(f"{column}: not a decimal number: {text!r}") from error
-    if not value.is_finite():
-        raise _RowError(f"{column}: must be finite, got {text!r}")
-    return value
+    """Plain decimal only: no sign, exponent, separators or whitespace that Decimal() accepts."""
+    if _PLAIN_DECIMAL.fullmatch(text) is None:
+        raise _RowError(f"{column}: not a plain decimal number: {text!r}")
+    return Decimal(text)
 
 
 def _parse_volume(text: str) -> int:
