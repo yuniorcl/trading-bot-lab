@@ -5,7 +5,7 @@ Fecha: 2026-12-21. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 |---|---|---|
 | 0 | PASS — cerrada 2026-12-21 | Change archivado `openspec/changes/archive/2026-12-21-bootstrap-project/` (informe en `reports/`); specs `project-config` y `environment-guard` |
 | 1 | PASS — cerrada 2026-12-21 | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); `alpaca-historical-bars` archivado (PASS, primera descarga real OK); `historical-store` archivado (PASS); `watchlist-universe` archivado (PASS) |
-| 2 | IN_PROGRESS | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS) |
+| 2 | IN_PROGRESS | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS); `simulated-execution-ledger` implementado (PASS, pendiente verify/archive) |
 | 3–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | DAS SIM | OUT_OF_SCOPE_PENDING_REVIEW | Pendiente proveedor |
 | Live | PROHIBIDO | No implementado |
@@ -32,3 +32,4 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 - 2026-12-21 — `/opsx:verify` de `domain-core-models`: 1 warning corregido (construir `Order` directamente saltaba las invariantes; la orden guarda su `RiskDecision` y valida al construirse) y 1 sugerencia aplicada (evidencia inmutable). 400 passed. Archivado; specs `trading-intents`, `order-lifecycle` y `virtual-clock` en `openspec/specs/`.
 - 2026-12-21 — Change `risk-sizing-policy`, rama `feature/risk-sizing-policy`. Decisiones del usuario: fórmula de pérdida diaria D4, tope del 25 % del capital por posición (`max_position_equity_fraction` en `config/risk.yaml`), 15 USD fijos por operación; SPY/AAPL y walk-forward adelantado quedan para ADRs en la fase 3. `make check`: ruff OK, mypy strict OK, pytest 505 passed. Con los costes en `null`, toda entrada se rechaza hasta aprobar costes. PASS.
 - 2026-12-21 — `/opsx:verify` de `risk-sizing-policy`: sin issues críticos ni warnings; mutaciones sobre la fórmula D4 detectadas (4 y 1 tests fallan); 1 sugerencia (costes de salida cuando se desconocen los costes, revisar en fase 3). Archivado; specs `risk-sizing` y `daily-loss-guard` en `openspec/specs/`.
+- 2026-12-21 — Change `simulated-execution-ledger`, rama `feature/simulated-execution-ledger`. Decisiones del usuario: FIFO, equity sin ganancias no realizadas, comisiones contabilizadas al ejecutarse, bloqueo diario por comando. Ajuste del snapshot de riesgo (D10: entrada con fill parcial). `make check`: ruff OK, mypy strict OK, pytest 558 passed; 3 mutaciones detectadas. PASS.
