@@ -16,6 +16,7 @@ make import-csv FILE=data/... OUT=reports/...   # valida un CSV canónico de vel
 make fetch-bars SYMBOLS=... START=...Z END=...Z OUT=data/raw/alpaca/...   # descarga Alpaca (red + .env)
 make convert-bars RAW=data/raw/alpaca/... OUT=data/canonical/...         # raw -> CSV canónico + informe
 make store-bars CSV=data/canonical/.../....csv                           # CSV canónico -> store Parquet (sin red)
+make check-watchlist FILE=data/watchlists/....csv                        # valida una watchlist point-in-time (sin red)
 ```
 
 El formato del CSV canónico está en `docs/data-and-execution.md`.
