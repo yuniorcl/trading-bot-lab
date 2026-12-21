@@ -8,7 +8,8 @@
 | Change | Alcance | Estado |
 |---|---|---|
 | `market-bar-contract` | Contrato Bar (UTC, available_at, OHLCV Decimal), calendario ET con DST, fixtures sintéticos etiquetados | ARCHIVED |
-| `csv-import-validation` | Importador y validador CSV, cuarentena, reporte de cobertura y gaps | PROPOSED |
+| `csv-import-validation` | Importador y validador del CSV canónico del lab, cuarentena, reporte de cobertura y gaps | IMPLEMENTED (pendiente verify/archive) |
+| `alpaca-historical-bars` | Descarga de velas 1m de Alpaca Market Data (raw inmutable + CSV canónico), feed declarado; tests con respuestas simuladas (ADR-010) | PROPOSED |
 | `historical-store` | Parquet raw/normalizado, manifest con hash, agregación 5m sin vela parcial, DuckDB de solo lectura | PROPOSED |
 | `watchlist-universe` | Watchlist point-in-time con timestamp de selección | PROPOSED |
 
@@ -18,7 +19,7 @@ Los nombres son orientativos; se confirman al crear cada change con `/opsx:new`.
 - T1.1 Contrato Bar y fixtures (UTC/ET, DST, sin lookahead).
 - T1.2 Importador y validador CSV.
 - T1.3 Parquet, DuckDB, manifest y agregación 5m.
-- T1.4 Históricos Alpaca opcionales — diferido hasta aprobación explícita.
+- T1.4 Históricos Alpaca — aprobado por el usuario el 2026-12-21 (ADR-010), change `alpaca-historical-bars`.
 - T1.5 Watchlist y universo point-in-time; no inventar float.
 
 ## Cierre de fase

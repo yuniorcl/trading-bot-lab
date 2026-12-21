@@ -12,7 +12,10 @@ make build      # imagen python:3.12-slim + uv (disponible desde la fase 0)
 make sync       # instala dependencias en el volumen del contenedor
 make check      # ruff + mypy + pytest (tests en un contenedor sin red)
 make CONTAINER=docker check   # si usas Docker en lugar de podman
+make import-csv FILE=data/... OUT=reports/...   # valida un CSV canónico de velas (sin red)
 ```
+
+El formato del CSV canónico está en `docs/data-and-execution.md`.
 
 ## Flujo de trabajo (OpenSpec)
 
