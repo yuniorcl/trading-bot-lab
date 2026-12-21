@@ -64,6 +64,15 @@ A repeated `fill_id` is an error rather than an ignored duplicate: deduplicating
 
 `filled_notional` is exact. `average_fill_price` is notional divided by quantity, which is exact whenever the division terminates. Otherwise it is rounded to the 28 digits of the Decimal context, and it is never used for accounting.
 
+### D6b. The order keeps its decision (verify finding)
+`Order` stores its `RiskDecision`, and its quantity is the authorised quantity. All invariants are checked when an order is constructed, not only in `submit`:
+- the decision is an ALLOW for the same intent and the same requested quantity;
+- `submitted_at` is UTC and not before the decision;
+- the fills belong to the order, have unique ids and do not exceed the quantity;
+- the status is consistent with the filled quantity.
+
+`transition_to` and `apply_fill` go through `dataclasses.replace`, so every event is checked again.
+
 ### D7. Clock and queue in `engine/`
 `VirtualClock(start)` exposes `now()` and `advance_to(t)`. It refuses a non-UTC time and any move backwards, while moving to the same instant is a no-op.
 

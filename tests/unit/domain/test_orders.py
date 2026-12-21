@@ -312,3 +312,61 @@ def test_should_keep_the_origin_when_order_is_submitted() -> None:
     order = _submitted()
 
     assert order.origin == Origin.strategy("first-pullback", "0.1.0", signal_id="sig-0001")
+
+
+# --- Invariants hold for any construction path (verify finding) -------------------------------
+
+
+def test_should_keep_the_decision_when_order_is_submitted() -> None:
+    assert _submitted(authorised=60).decision == _allow(60)
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"status": OrderStatus.FILLED},
+        {"status": OrderStatus.PARTIALLY_FILLED},
+        {"submitted_at": datetime(2026, 12, 18, 14, 46)},
+        {"submitted_at": DECIDED_AT - timedelta(seconds=1)},
+        {"status": "ACCEPTED"},
+    ],
+    ids=[
+        "filled-without-fills",
+        "partial-without-fills",
+        "naive-time",
+        "before-decision",
+        "text-status",
+    ],
+)
+def test_should_reject_direct_construction_when_state_is_inconsistent(
+    overrides: dict[str, object],
+) -> None:
+    with pytest.raises(InvalidTradingObjectError):
+        replace(_submitted(), **overrides)  # type: ignore[arg-type]
+
+
+def test_should_reject_direct_construction_when_decision_is_reject() -> None:
+    reject = RiskDecision(
+        client_order_id="run1-0001",
+        decided_at=DECIDED_AT,
+        decision=Decision.REJECT,
+        requested_quantity=100,
+        authorised_quantity=0,
+        reasons=("over budget",),
+    )
+
+    with pytest.raises(InvalidTradingObjectError, match="REJECT"):
+        replace(_submitted(), decision=reject)
+
+
+def test_should_reject_direct_construction_when_fills_contradict_the_status() -> None:
+    partial = _accepted().apply_fill(_fill("f1", 40))
+
+    with pytest.raises(InvalidTradingObjectError):
+        replace(partial, status=OrderStatus.FILLED)
+    with pytest.raises(InvalidTradingObjectError):
+        replace(partial, status=OrderStatus.ACCEPTED)
+    with pytest.raises(InvalidTradingObjectError):
+        replace(partial, fills=(*partial.fills, _fill("f2", 61)))
+    with pytest.raises(InvalidTradingObjectError):
+        replace(partial, fills=(*partial.fills, _fill("f1", 10)))

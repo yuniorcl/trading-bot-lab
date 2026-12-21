@@ -83,6 +83,7 @@ class Signal:
             raise InvalidTradingObjectError("strategy_id and strategy_version must not be empty")
         require_symbol(self.symbol)
         require_enum("direction", self.direction, Direction)
+        _require_evidence(self.evidence)
         require_utc("decision_at", self.decision_at)
         require_utc("data_as_of", self.data_as_of)
         if self.data_as_of > self.decision_at:
@@ -250,6 +251,21 @@ class RiskDecision:
     @property
     def is_allowed(self) -> bool:
         return self.decision is Decision.ALLOW
+
+
+def _require_evidence(evidence: object) -> None:
+    pairs_ok = isinstance(evidence, tuple) and all(
+        isinstance(pair, tuple)
+        and len(pair) == 2
+        and all(isinstance(part, str) for part in pair)
+        and pair[0]
+        for pair in evidence
+    )
+    if not pairs_ok:
+        raise InvalidTradingObjectError(
+            "evidence must be a tuple of (key, value) text pairs with non-empty keys, "
+            f"got {evidence!r}"
+        )
 
 
 # --- Shared contract checks (also used by orders) --------------------------------------------

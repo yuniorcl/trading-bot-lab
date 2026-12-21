@@ -11,6 +11,10 @@
 - **WHEN** an intent for 100 shares is submitted with an ALLOW for 60
 - **THEN** the order is `SUBMIT_PENDING` with quantity 60 and filled quantity 0
 
+#### Scenario: Direct construction cannot bypass the rules
+- **WHEN** an order is built without `submit`, with a REJECT decision, with a status that contradicts its fills (for example FILLED with nothing filled), or with fills that exceed the authorised quantity or repeat an id
+- **THEN** creation fails, because the order keeps its `RiskDecision` and checks these invariants on every construction
+
 #### Scenario: Rejected or mismatched decision
 - **WHEN** the decision is a REJECT, belongs to another intent or requested another quantity
 - **THEN** no order is created

@@ -415,3 +415,13 @@ def test_should_reject_origin_when_fields_do_not_match_its_kind(fields: dict[str
 def test_should_reject_intent_when_origin_is_missing() -> None:
     with pytest.raises(InvalidTradingObjectError, match="origin"):
         _intent(origin=None)
+
+
+@pytest.mark.parametrize(
+    "evidence",
+    [[("k", "v")], (["k", "v"],), (("k",),), (("k", 1),), (("", "v"),)],
+    ids=["list", "inner-list", "single", "non-text", "empty-key"],
+)
+def test_should_reject_signal_when_evidence_is_not_text_pairs(evidence: object) -> None:
+    with pytest.raises(InvalidTradingObjectError, match="evidence"):
+        _signal(evidence=evidence)

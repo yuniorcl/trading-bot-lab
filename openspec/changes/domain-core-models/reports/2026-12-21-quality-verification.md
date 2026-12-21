@@ -32,5 +32,14 @@ Date: 2026-12-21. Branch: `feature/domain-core-models`. Run in the podman contai
 - No mocks: the objects under test have no dependencies.
 - No IO.
 
+## Verify (`/opsx:verify`)
+
+- **Completeness:** all tasks are done, and the 3 capabilities with their 32 scenarios each have tests.
+- **WARNING, fixed:** `Order(...)` built directly skipped every rule. A probe in the container created `FILLED` with quantity −5 and no decision.
+  - The order now keeps its `RiskDecision` and validates in `__post_init__` (D6b).
+  - 8 red tests turned green, and the same probe is now refused with "status FILLED is inconsistent with 0 of 100 filled".
+- **SUGGESTION, applied:** `Signal.evidence` accepted a mutable list. It must now be a tuple of text pairs (5 red tests turned green).
+- **Result:** `make check` gives ruff OK, mypy strict OK and 400 passed.
+
 ## Result
 PASS.

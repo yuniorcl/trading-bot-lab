@@ -92,14 +92,16 @@ class Order:
     """An authorised order. Every event returns a new Order; the original is unchanged."""
 
     intent: OrderIntent
-    quantity: int
+    decision: RiskDecision
     status: OrderStatus
     submitted_at: datetime
     fills: tuple[Fill, ...] = ()
 
-    @classmethod
-    def submit(cls, intent: OrderIntent, decision: RiskDecision, submitted_at: datetime) -> Self:
-        """The only way to create an order: an intent plus an ALLOW for that same intent."""
+    def __post_init__(self) -> None:
+        """Invariants hold for every construction path, not only `submit` and events."""
+        intent, decision = self.intent, self.decision
+        if not isinstance(intent, OrderIntent) or not isinstance(decision, RiskDecision):
+            raise InvalidTradingObjectError("an order needs an OrderIntent and a RiskDecision")
         if not decision.is_allowed:
             raise InvalidTradingObjectError(
                 f"cannot submit {intent.client_order_id}: the risk decision is REJECT"
@@ -114,15 +116,66 @@ class Order:
                 f"decision requested {decision.requested_quantity} shares but the intent asks "
                 f"for {intent.quantity}"
             )
-        require_utc("submitted_at", submitted_at)
-        if submitted_at < decision.decided_at:
+        require_enum("status", self.status, OrderStatus)
+        require_utc("submitted_at", self.submitted_at)
+        if self.submitted_at < decision.decided_at:
             raise InvalidTradingObjectError("submitted_at must not be before decided_at")
+        self._check_fills_match_status()
+
+    def _check_fills_match_status(self) -> None:
+        fill_ids = [fill.fill_id for fill in self.fills]
+        if len(set(fill_ids)) != len(fill_ids):
+            raise InvalidTradingObjectError(f"duplicate fill ids in {fill_ids}")
+        for fill in self.fills:
+            if not isinstance(fill, Fill):
+                raise InvalidTradingObjectError(f"fills must be Fill objects, got {fill!r}")
+            self._check_fill_belongs(fill)
+        filled = sum(fill.quantity for fill in self.fills)
+        if filled > self.quantity:
+            raise InvalidTradingObjectError(
+                f"filled {filled} exceeds the remaining quantity of an order of {self.quantity}"
+            )
+        consistent = {
+            OrderStatus.FILLED: filled == self.quantity,
+            OrderStatus.PARTIALLY_FILLED: 0 < filled < self.quantity,
+            OrderStatus.CANCELLED: filled < self.quantity,
+            OrderStatus.EXPIRED: filled < self.quantity,
+        }.get(self.status, filled == 0)
+        if not consistent:
+            raise InvalidTradingObjectError(
+                f"status {self.status} is inconsistent with {filled} of {self.quantity} filled"
+            )
+
+    def _check_fill_belongs(self, fill: Fill) -> None:
+        intent = self.intent
+        if (fill.client_order_id, fill.symbol, fill.side) != (
+            intent.client_order_id,
+            intent.symbol,
+            intent.side,
+        ):
+            raise InvalidTradingObjectError(
+                f"fill {fill.fill_id} ({fill.client_order_id} {fill.symbol} {fill.side}) does not "
+                f"match order {intent.client_order_id} {intent.symbol} {intent.side}"
+            )
+        if fill.filled_at < self.submitted_at:
+            raise InvalidTradingObjectError(
+                f"fill {fill.fill_id} is before the order was submitted"
+            )
+
+    @classmethod
+    def submit(cls, intent: OrderIntent, decision: RiskDecision, submitted_at: datetime) -> Self:
+        """A new order in SUBMIT_PENDING. Any construction path enforces the ALLOW rule."""
         return cls(
             intent=intent,
-            quantity=decision.authorised_quantity,
+            decision=decision,
             status=OrderStatus.SUBMIT_PENDING,
             submitted_at=submitted_at,
         )
+
+    @property
+    def quantity(self) -> int:
+        """The authorised quantity, which may be less than the intent asked for."""
+        return self.decision.authorised_quantity
 
     @property
     def client_order_id(self) -> str:
@@ -172,26 +225,13 @@ class Order:
             raise InvalidTradingObjectError(
                 f"order {self.client_order_id} in status {self.status} cannot receive fills"
             )
-        intent = self.intent
-        if (fill.client_order_id, fill.symbol, fill.side) != (
-            intent.client_order_id,
-            intent.symbol,
-            intent.side,
-        ):
-            raise InvalidTradingObjectError(
-                f"fill {fill.fill_id} ({fill.client_order_id} {fill.symbol} {fill.side}) does not "
-                f"match order {intent.client_order_id} {intent.symbol} {intent.side}"
-            )
+        self._check_fill_belongs(fill)
         if any(applied.fill_id == fill.fill_id for applied in self.fills):
             raise InvalidTradingObjectError(f"fill {fill.fill_id} was already applied")
         if fill.quantity > self.remaining_quantity:
             raise InvalidTradingObjectError(
                 f"fill {fill.fill_id} of {fill.quantity} exceeds the remaining quantity "
                 f"{self.remaining_quantity}"
-            )
-        if fill.filled_at < self.submitted_at:
-            raise InvalidTradingObjectError(
-                f"fill {fill.fill_id} is before the order was submitted"
             )
         fills = (*self.fills, fill)
         filled = sum(applied.quantity for applied in fills)

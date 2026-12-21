@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Signal records a strategy decision without lookahead
-A `Signal` SHALL hold a `signal_id` (1–64 characters from `[A-Za-z0-9._-]`), the strategy id, the strategy version, the symbol (matching the `MarketBar` symbol rule), the direction (LONG or SHORT), `decision_at`, `data_as_of` and the evidence as text key/value pairs. Both times SHALL be UTC, and `data_as_of` SHALL NOT be after `decision_at`. The strategy id and version SHALL be non-empty.
+A `Signal` SHALL hold a `signal_id` (1–64 characters from `[A-Za-z0-9._-]`), the strategy id, the strategy version, the symbol (matching the `MarketBar` symbol rule), the direction (LONG or SHORT), `decision_at`, `data_as_of` and the evidence as a tuple of text key/value pairs with non-empty keys. Both times SHALL be UTC, and `data_as_of` SHALL NOT be after `decision_at`. The strategy id and version SHALL be non-empty.
 
 #### Scenario: Valid signal
 - **WHEN** a signal is built with `data_as_of` equal to or before `decision_at`
