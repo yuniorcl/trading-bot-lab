@@ -1,0 +1,26 @@
+schema_version: 1
+seed: 42
+signal_execution: next_observable_event
+ambiguous_intrabar_policy: conservative_stop_first
+require_closed_bars: true
+allow_missing_costs_for_certification: false
+exploratory_scenarios_enabled: false
+# null = desconocido; bloquear ejecución certificable hasta aprobar estimación.
+costs:
+  commission_per_share: null
+  min_commission_per_order: null
+  regulatory_fees_model: null
+  spread_estimate_bps: null
+  adverse_slippage_bps: null
+  locate_cost_per_share: null
+  max_volume_participation_pct: null
+short:
+  availability_source: null
+  assume_unlimited_locates: false
+validation:
+  split_chronological_pct: [60, 20, 20]
+  min_historical_closed_trades_target: 300
+  min_oos_profit_factor_target: "1.50"
+  min_paper_sessions_target: 30
+  positive_net_expectancy_required: true
+  max_drawdown_budget: null

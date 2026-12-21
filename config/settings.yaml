@@ -1,0 +1,42 @@
+# Propuesta declarativa; no existe todavía un parser ni motor.
+schema_version: 1
+environment: BACKTEST
+allowed_environments: [BACKTEST, REPLAY, PAPER]
+paper:
+  enabled: false
+  provider: alpaca
+  require_explicit_arm: true
+  expected_account_env: ALPACA_EXPECTED_PAPER_ACCOUNT_ID
+  require_reconciliation: true
+  # Endpoint fijo validado en implementación; nunca URL configurable.
+execution:
+  worker_count: 1
+  default_mode: MANUAL
+  allow_external_position_adoption: false
+  allow_network_by_default: false
+  emergency_stop_initially_armed: true
+  stale_after_seconds: 10 # hipótesis para quotes; umbral por tipo de dato a definir
+session:
+  timezone: America/New_York
+  premarket:
+    enabled: false # habilitar solo con capacidad verificada
+    start_et: "04:00"
+    end_et: "09:30"
+  regular:
+    enabled: true
+    start_et: "09:30"
+    end_et: "16:00"
+  after_hours_enabled: false
+  overnight_intent_allowed: false
+  no_new_entries_minutes_before_close: 10
+  target_flat_minutes_before_close: 5
+data:
+  default_provider: csv
+  timeframes: [1m, 5m]
+  data_dir: data
+  timestamp_storage: UTC
+  allow_incomplete_bars: false
+persistence:
+  sqlite_dir: data/state
+  parquet_dir: data/historical
+  report_dir: reports

@@ -1,0 +1,15 @@
+id: risk_manager
+version: 0.1.0-draft
+status: DRAFT
+enabled: false
+mode: HYBRID
+requires_explicit_ownership: true
+requires_stop_plan: true
+profit_targets:
+  - r_multiple: "1.00"
+    fraction: "0.50"
+  - r_multiple: "2.00"
+    fraction: "0.50"
+move_stop_to_breakeven_after_first_target: false
+allow_additions: false
+# Parámetros orientativos para investigar; cantidades enteras tras fills.

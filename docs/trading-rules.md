@@ -1,0 +1,30 @@
+# Reglas operativas e hipótesis iniciales
+
+Valores propuestos (config/risk.yaml): USD 3.000 de capital simulado, USD 15 riesgo teórico por trade, USD 35 pérdida diaria, 2 posiciones simultáneas, precio máximo USD 8; no after-hours; no promediar en contra. No constituyen garantía de pérdidas ni rentabilidad. Los valores no se optimizan sobre el test final.
+
+## Invariantes de riesgo
+- Sizing: floor((presupuesto restante - estimación conservadora de comisiones/costes) / distancia entrada-stop ajustada por slippage). Rechazar si faltan stop, datos, coste o si distancia no positiva. Reservar riesgo de órdenes pendientes; considerar exposición de toda la posición, costes y fills parciales.
+- LONG stop por debajo; SHORT por encima. No aumentar el riesgo moviendo el stop lejos. Si se añade a favor, solo con regla explícita, total de riesgo dentro del presupuesto y capacidad disponible; en MVP sin adiciones (simplificación deliberada).
+- Pérdida diaria usa P&L realizado + no realizado marcado conservadoramente menos costes devengados + reservas prudentes de riesgo; definir fórmula exacta con usuario en fase 2 sin doble contabilidad. Bloqueo persistente hasta siguiente sesión US, no reset por reinicio ni por recuperación posterior. Cierre/órdenes protectoras deben seguir disponibles cuando sean seguras y soportadas.
+- Dos posiciones máximo incluyendo símbolos con órdenes de entrada pendientes. No permitir leverage implícito; política inicial exposición bruta <= equity simulado, sin asumir buying power.
+- Ventanas objetivo 04:00–09:30 ET premarket y 09:30–16:00 ET regular, sujetas a calendario, capacidad de datos/broker y órdenes; MVP empieza solo regular; premarket opt-in después de verificar TIF y stops. Cierre de sesión anticipado configurable, no overnight intencional; halt puede impedir cierre.
+- Sin short si locate/borrow/SSR desconocido o no modelado; para backtest exploratorio puede utilizarse escenario hipotético explícito sin certificar ejecutabilidad.
+- Datos stale, spread extremo, halt conocido, orden UNKNOWN, desconexión o pérdida de reconciliación: bloquear nuevas exposiciones, preservar gestión protectora viable y alertar.
+- Stop es orden/intención cuya ejecución no se garantiza. No usar mercado ilíquido, fuera de horario o halt como si una orden pudiera ejecutarse al precio del stop.
+
+## Risk Manager Hybrid (P0)
+Armar plan por símbolo: stop absoluto, objetivos en R, cantidad máxima, salida temporal y condiciones de ownership. Tras fill parcial recalcular cantidades y riesgo; ajustar órdenes de salida sin exceder posición restante; si broker no soporta OCO/stop, bloquear o usar mecanismo simulado explícito. Ejemplo investigativo: parcial 50% a 1R y restante a 2R; breakeven opcional solo tras fill del parcial, definido neto de coste o precio de entrada según versión. No asumir simultaneidad de fills. Permitir handoff al humano tras cancelar/reconciliar las órdenes que deja el bot.
+
+## Catálogo de hipótesis
+| Estrategia | Prioridad | Hipótesis | Invalidación inicial |
+|---|---|---|---|
+| Risk Manager híbrido | P0 | Gestionar salida de entrada manual | stop, pérdida de ownership, cierre |
+| Lower High SHORT | P1 | máximo decreciente confirmado + ruptura de soporte | nuevo máximo/stop |
+| First Pullback LONG | P1 | impulso y primer retroceso controlado + recuperación | pérdida del mínimo del retroceso |
+| Short Into Resistance | P2 | rechazo de nivel histórico validado | aceptación por encima |
+| VWAP Reclaim LONG | P2 | recuperación de VWAP con confirmación | pérdida del nivel |
+| Gap & Extension SHORT | P3 | extensión y debilidad confirmada | continuación/stop |
+| Gap & Go LONG | P3 | gap con continuación confirmada | fallo del breakout |
+| Halt Continuation LONG | P4 | continuación posterior a reapertura | estructura inválida; suspendido hasta datos adecuados |
+
+Lower High: investigar precios USD 0,50–8, gap >=20%, float <=20M (solo si point-in-time), tendencia bajo VWAP opcional; definir swing con barras de confirmación, precio de activación y soporte sin anticipación. First Pullback: definir impulso previo, profundidad y número de velas de retroceso, trigger, stop y ventanas. Todos necesitan versión, contrato de reglas, fixtures, costes, test contrafactual, condiciones no-trade y salida. No son estrategias operables todavía. El scanner manual es una fuente de universo; registrar selección y timestamp para evitar sesgo.

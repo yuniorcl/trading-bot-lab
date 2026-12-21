@@ -1,0 +1,69 @@
+# Arquitectura objetivo
+
+## Diseño
+Monolito modular local; proceso worker del motor independiente de Streamlit. Una cola interna serializa eventos por sesión, con un único escritor de estado. Sin servidores adicionales inicialmente; la UI consulta snapshots y emite comandos por una interfaz controlada (decidir mecanismo en fase 0, por ejemplo una bandeja SQLite transaccional, con un solo escritor del estado de trading). Ningún rerun de Streamlit debe iniciar otro worker.
+
+```mermaid
+flowchart TD
+ UI[Streamlit] --> CMD[Control y snapshots]
+ CMD --> ENGINE[Trading Engine / worker]
+ MD[CSV / Parquet / Alpaca feed] --> ENGINE
+ ENGINE --> STR[Strategy]
+ STR --> RISK[Risk Manager]
+ RISK --> OMS[Order Manager]
+ OMS --> BR[Broker port]
+ BR --> SIM[Historical Sim / Alpaca Paper]
+ BR -. futura aprobación .-> DAS[DAS SIM]
+ SIM -->|fills y updates| ENGINE
+ ENGINE --> STORE[SQLite / audit]
+ MD --> HIST[Parquet / DuckDB]
+ STORE --> UI
+```
+
+## Estructura objetivo (no generar stubs vacíos sin necesidad)
+```text
+src/trading_bot_lab/
+  domain/             modelos sin IO
+  engine/             loop, clock, command dispatcher
+  strategies/         reglas puras/versionadas
+  risk/               gates, presupuesto y sizing
+  brokers/            port + simulated + alpaca_paper
+  market_data/        port + csv + alpaca
+  backtesting/        simulación, fills y reports
+  replay/             reloj y sesión controlable
+  analytics/          métricas y exportaciones
+  persistence/        SQLite, Parquet, DuckDB
+dashboard/            Streamlit, componentes y vistas
+tests/                unit, integration, regression, fixtures
+data/                 local, ignorado por Git; fixtures pequeñas en tests
+reports/              local, ignorado por Git
+scripts/              utilidades de bootstrap y ejecución
+```
+
+## Contratos conceptuales (Python; implementar solo al necesitar)
+| Puerto / modelo | Semántica |
+|---|---|
+| Clock.now(), advance() | Reloj UTC; virtual solo en simulación |
+| MarketDataPort | Histórico con timestamp/fecha de disponibilidad; stream de eventos normalizados |
+| Strategy.evaluate(context) | Devuelve Signal/OrderIntent o no-op; sin IO, sin side effects |
+| RiskPolicy.evaluate(intent, snapshot) | Decision ALLOW/REJECT con razones y cantidad autorizada; reserva atómica |
+| BrokerPort | submit, cancel, replace, query_orders, query_positions, subscribe_updates; capacidades declaradas |
+| ExecutionStore | eventos, comandos idempotentes, reconciliación, reportes |
+| AccountSnapshot | posiciones, órdenes y reservas, P&L realizado/no realizado, equity, costes, timestamp |
+| TradeOwnership | session_id, symbol, mode, strategy_id/version, owner, state |
+| RunManifest | dataset hash, config hash, commit, seed, modelo fill/cost, calendario, versión |
+
+## Entidades y eventos mínimos
+MarketBar(symbol, open_at, close_at, available_at, OHLCV, feed); Quote(bid, ask, timestamp); Signal(strategy, symbol, side, evidence, decision_at); OrderIntent(client_id, purpose, side, quantity, order_type, limit/stop, TIF, strategy_version); RiskDecision; OrderUpdate(broker_order_id, status, sequence); Fill(fill_id, order_id, qty, price, commission, timestamp); Position; SessionState. Precios Decimal; cantidades unidades enteras para MVP, UTC aware. Guardar timestamps de mercado, recepción y decisión por separado.
+
+## Ciclo de órdenes y posiciones
+Intent → RESERVED/REJECTED → SUBMIT_PENDING → ACK/UNKNOWN → PARTIALLY_FILLED → FILLED/CANCELLED/REJECTED/EXPIRED. Cancel/replace pueden competir con fills; aceptar fills tardíos y recalcular posición. UNKNOWN no equivale a cancelada ni permite reintento ciego. Identificador cliente persistido antes de enviar; deduplicar eventos por ID de broker, recuperar tras reinicio con snapshot y comparar reservas. Estado de posición solo se actualiza con fills confirmados o reconciliación auditada. Preparar manejo de parciales, cancelaciones y cruces de cero; rechazar reversión accidental.
+
+## Modos y propiedad
+Manual: usuario emite entrada/salida; motor audita y valida comandos propios. Híbrido: el usuario arma explícitamente símbolo/posición y parámetros antes de entrada o adopta posición existente con confirmación; al fill, bot administra salida. Sistemático: estrategia genera intención y gestión. Un propietario activo por símbolo/cuenta en MVP; no adoptar otra posición automáticamente, no permitir cambio con órdenes pendientes sin handoff reconciliado. Bot no puede impedir acciones externas al broker; detectarlas y suspender su gestión si divergen.
+
+## Ejecución y recuperación
+Heartbeat, stale data, state UNKNOWN, lock de sesión y emergencia impiden nuevas entradas. Reconciliar órdenes abiertas, fills, posición y reservas antes de rearmar. No confundir cancelación ni stop del proceso con liquidación. Si falta capacidad del broker o mercado, informar y bloquear la acción en lugar de simular éxito.
+
+## Entorno y persistencia
+Separar archivos SQLite por entorno/run; IDs y manifiestos inmutables, migraciones versionadas. Parquet por fuente/símbolo/fecha con raw inmutable y dataset normalizado; DuckDB consultas de solo lectura al histórico. Reportes reproducibles. Para futuro Trading Assistant, exportar CSV/JSON y versionar contrato API solo cuando se apruebe.

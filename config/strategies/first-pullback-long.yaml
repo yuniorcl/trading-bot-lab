@@ -1,0 +1,14 @@
+id: first_pullback_long
+version: 0.1.0-draft
+status: DRAFT
+enabled: false
+mode: SYSTEMATIC
+side: LONG
+timeframe: 1m
+rule_parameters:
+  impulse_definition: null
+  pullback_depth: null
+  max_pullback_bars: null
+  trigger_definition: null
+  stop_definition: null
+  target_r_multiple: "2.00"

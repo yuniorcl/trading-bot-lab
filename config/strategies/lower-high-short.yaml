@@ -1,0 +1,21 @@
+id: lower_high_short
+version: 0.1.0-draft
+status: DRAFT
+enabled: false
+mode: SYSTEMATIC
+side: SHORT
+timeframe: 1m
+filters:
+  min_price: "0.50"
+  max_price: "8.00"
+  min_gap_pct: "20.00"
+  max_float_shares: 20000000
+  require_point_in_time_float: true
+  below_vwap: true
+rule_parameters:
+  swing_confirmation_bars: null
+  support_definition: null
+  trigger_definition: null
+  stop_definition: null
+  target_r_multiple: "2.00"
+  # null = contrato aún no definido; no ejecutar.
