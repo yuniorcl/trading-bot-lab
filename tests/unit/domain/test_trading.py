@@ -425,3 +425,21 @@ def test_should_reject_intent_when_origin_is_missing() -> None:
 def test_should_reject_signal_when_evidence_is_not_text_pairs(evidence: object) -> None:
     with pytest.raises(InvalidTradingObjectError, match="evidence"):
         _signal(evidence=evidence)
+
+
+@pytest.mark.parametrize(
+    ("price", "expected"),
+    [
+        ("8.2692", "8.27"),  # sub-penny print above $1: up to the next cent
+        ("5.81", "5.81"),  # already valid: unchanged
+        ("0.53456", "0.5346"),  # below $1: up to the next 0.0001
+        ("0.99995", "1.0000"),  # crossing $1 lands on a valid price
+    ],
+)
+def test_should_round_a_price_up_to_the_minimum_increment(price: str, expected: str) -> None:
+    from trading_bot_lab.domain.trading import require_order_price, round_up_to_increment
+
+    rounded = round_up_to_increment(Decimal(price))
+
+    assert rounded == Decimal(expected)
+    require_order_price("stop_loss", rounded)

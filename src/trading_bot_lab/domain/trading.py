@@ -4,7 +4,7 @@ what risk authorises (RiskDecision). Each is valid by construction."""
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from decimal import Decimal
+from decimal import ROUND_CEILING, Decimal
 from enum import StrEnum
 from typing import Self
 
@@ -310,6 +310,16 @@ def require_positive_price(name: str, value: object) -> Decimal:
     if value <= 0:
         raise InvalidTradingObjectError(f"{name} must be positive, got {value}")
     return value
+
+
+def round_up_to_increment(price: Decimal) -> Decimal:
+    """The lowest valid order price at or above `price`: $0.01 from $1.00, $0.0001 below.
+
+    Raw prints can be sub-penny; a protective stop for a short is rounded up, never down."""
+    below_dollar = price.quantize(SUB_PENNY, rounding=ROUND_CEILING)
+    if below_dollar < ONE_DOLLAR:
+        return below_dollar
+    return price.quantize(PENNY, rounding=ROUND_CEILING)
 
 
 def require_order_price(name: str, value: object) -> None:

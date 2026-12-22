@@ -98,6 +98,15 @@ def test_should_propose_a_short_when_a_bar_closes_below_the_support_of_a_lower_h
     assert (evidence["h1"], evidence["h2"], evidence["support"]) == ("6.00", "5.80", "5.50")
 
 
+def test_should_round_the_stop_up_to_a_valid_price_when_the_lower_high_is_sub_penny() -> None:
+    rows = [*PATTERN[:6], ("5.70", "5.7992", "5.65", "5.72"), *PATTERN[7:]]
+
+    ((_, proposal),) = _replay(_bars(rows))
+
+    assert proposal.stop_loss == Decimal("5.81")  # 5.7992 + 0.01 = 5.8092, up to the cent
+    assert dict(proposal.evidence)["h2"] == "5.7992"
+
+
 def test_should_void_the_setup_when_price_reaches_the_stop_first() -> None:
     rows = [*PATTERN[:9], ("5.55", "5.81", "5.52", "5.60"), PATTERN[9]]
 
