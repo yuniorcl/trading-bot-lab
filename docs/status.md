@@ -7,7 +7,7 @@ Fecha: 2026-12-22. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 | 1 | PASS — cerrada 2026-12-21 | `market-bar-contract` archivado (PASS); `csv-import-validation` archivado (PASS); `alpaca-historical-bars` archivado (PASS, primera descarga real OK); `historical-store` archivado (PASS); `watchlist-universe` archivado (PASS) |
 | 2 | PASS — cerrada 2026-12-21 | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS); `simulated-execution-ledger` archivado (PASS); `hybrid-risk-manager-rule` archivado (PASS) |
 | 3 | PASS | `cost-model` archivado (PASS); `fill-model` archivado (PASS); `backtest-runner` archivado (PASS); `backtest-metrics-report` archivado (PASS); `first-strategy-hypothesis` archivado (PASS) |
-| 4 | IN_PROGRESS | `market-replay` archivado (PASS); `dashboard-readonly` implementado (PASS, pendiente verify/archive) |
+| 4 | IN_PROGRESS | `market-replay` archivado (PASS); `dashboard-readonly` archivado (PASS) |
 | 5–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | Broker | OUT_OF_SCOPE | Independencia del broker; se elige tras validar (ADR-011) |
 | Live | PROHIBIDO | No implementado |
