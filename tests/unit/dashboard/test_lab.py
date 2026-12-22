@@ -127,3 +127,25 @@ def test_should_save_once_and_never_overwrite(tmp_path: Path) -> None:
     with pytest.raises(FileExistsError):
         save_lab_run(lab, reports)
     assert (saved / "manifest.json").read_bytes() == before
+
+
+def test_should_start_with_premarket_off_from_the_yaml() -> None:
+    assert _defaults().premarket is False
+
+
+def test_should_accept_a_premarket_window_only_with_premarket_on() -> None:
+    config = load_lower_high_short_config(STRATEGY)
+    early = replace(_defaults(), entry_start=time(7, 0))
+
+    with pytest.raises(LabParameterError, match="entry_window"):
+        apply(config, early)
+    changed = apply(config, replace(early, premarket=True))
+
+    assert (changed.premarket, changed.entry_window.start_et) == (True, time(7, 0))
+
+
+def test_should_mark_a_premarket_lab_run_as_a_premarket_hypothesis(tmp_path: Path) -> None:
+    lab = _lab(tmp_path, replace(_defaults(), premarket=True))
+
+    assert lab.manifest.not_certified_reasons[-1] == "premarket execution is a hypothesis"
+    assert lab.settings.premarket is not None

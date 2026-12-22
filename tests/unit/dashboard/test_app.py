@@ -93,3 +93,14 @@ def test_should_compare_two_lab_runs_and_save_one(reports: Path) -> None:
     assert "stop_offset" in changed
     app.button(key="lab-save").click().run()
     assert any((reports / "lab").iterdir())
+
+
+def test_should_run_the_lab_with_premarket_and_an_early_window(reports: Path) -> None:
+    app = _app("Laboratorio")
+    app.checkbox(key="lab-premarket").check().run()
+    app.time_input(key="lab-entry-start").set_value(time(7, 0)).run()
+    app.button(key="lab-run").click().run()
+
+    assert not app.exception, app.exception
+    assert not app.error
+    assert len(app.get("plotly_chart")) == 1

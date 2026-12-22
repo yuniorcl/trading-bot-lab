@@ -443,3 +443,16 @@ def test_should_round_a_price_up_to_the_minimum_increment(price: str, expected: 
 
     assert rounded == Decimal(expected)
     require_order_price("stop_loss", rounded)
+
+
+@pytest.mark.parametrize(
+    ("price", "expected"),
+    [("3.9801", "3.98"), ("5.81", "5.81"), ("0.50973", "0.5097"), ("1.0049", "1.00")],
+)
+def test_should_round_a_price_down_to_the_minimum_increment(price: str, expected: str) -> None:
+    from trading_bot_lab.domain.trading import require_order_price, round_down_to_increment
+
+    rounded = round_down_to_increment(Decimal(price))
+
+    assert rounded == Decimal(expected)
+    require_order_price("limit_price", rounded)

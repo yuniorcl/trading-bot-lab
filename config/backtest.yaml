@@ -19,6 +19,13 @@ costs:
   locate_cost_bps: "100"
   # Participación máxima por vela: 10 % del volumen (hipótesis, usuario 2026-12-22).
   max_volume_participation_pct: "10"
+# Premarket 04:00-09:30 ET (ADR-014): hypotheses to tune later, not validated.
+# Only for strategies with `premarket: true`; null blocks those runs.
+premarket:
+  spread_estimate_bps: "80"            # 2x regular
+  adverse_slippage_bps: "20"           # 2x regular
+  max_volume_participation_pct: "5"    # regular: 10
+  marketable_limit_offset_bps: "50"    # marketable limit = close +/- 0.5 %
 short:
   availability_source: null
   # Hipótesis: siempre hay locate disponible (exige exploratory_scenarios_enabled).

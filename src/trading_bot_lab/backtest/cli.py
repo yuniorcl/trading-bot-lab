@@ -13,6 +13,11 @@ from pathlib import Path
 
 from trading_bot_lab.backtest.manifest import build_manifest
 from trading_bot_lab.backtest.metrics import compute_metrics, entry_stats
+from trading_bot_lab.backtest.premarket import (
+    PremarketConfigError,
+    premarket_execution,
+    premarket_reasons,
+)
 from trading_bot_lab.backtest.report import write_report
 from trading_bot_lab.backtest.runner import BacktestResult, BacktestSettings, run_backtest
 from trading_bot_lab.backtest.trades import trades_of
@@ -87,8 +92,10 @@ class RunInputs:
 def load_inputs(
     *, run_id: str, watchlist_path: Path, strategy_path: Path, config_dir: Path, store: Path
 ) -> RunInputs:
-    lab, settings = load_settings(run_id=run_id, config_dir=config_dir)
     strategy_config = load_lower_high_short_config(strategy_path)
+    lab, settings = load_settings(
+        run_id=run_id, config_dir=config_dir, premarket=strategy_config.premarket
+    )
     calendar = UsEquityCalendar()
     watchlist = load_watchlist(watchlist_path, calendar=calendar)
     bars, fingerprint, missing = _load_universe(watchlist, store, calendar)
@@ -97,9 +104,19 @@ def load_inputs(
     )
 
 
-def load_settings(*, run_id: str, config_dir: Path) -> tuple[LabConfig, BacktestSettings]:
-    """Risk, cost and backtest settings from `config/`, shared by the CLI and the lab."""
+def load_settings(
+    *, run_id: str, config_dir: Path, premarket: bool
+) -> tuple[LabConfig, BacktestSettings]:
+    """Risk, cost and backtest settings from `config/`, shared by the CLI and the lab.
+
+    `premarket` comes from the strategy config: only then are premarket assumptions needed."""
     lab = load_lab_config(config_dir)
+    execution = None
+    if premarket:
+        try:
+            execution = premarket_execution(lab.backtest.costs, lab.backtest.premarket)
+        except PremarketConfigError as error:
+            raise BacktestInputError(str(error)) from error
     participation = lab.backtest.costs.max_volume_participation_pct
     if participation is None:
         raise BacktestInputError("costs.max_volume_participation_pct is unknown")
@@ -110,6 +127,7 @@ def load_settings(*, run_id: str, config_dir: Path) -> tuple[LabConfig, Backtest
         costs=cost_estimate(lab.backtest.costs),
         participation_pct=participation,
         short_availability=short_availability(lab.backtest.short),
+        premarket=execution,
     )
     return lab, settings
 
@@ -141,6 +159,7 @@ def save_report(
         dataset_fingerprint=inputs.fingerprint,
         code_commit=commit,
         strategy_config=inputs.strategy_config.model_dump(mode="json"),
+        extra_reasons=premarket_reasons(inputs.settings.premarket),
     )
     write_report(
         out_dir,

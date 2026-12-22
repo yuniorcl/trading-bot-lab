@@ -4,7 +4,7 @@ what risk authorises (RiskDecision). Each is valid by construction."""
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from decimal import ROUND_CEILING, Decimal
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from enum import StrEnum
 from typing import Self
 
@@ -320,6 +320,14 @@ def round_up_to_increment(price: Decimal) -> Decimal:
     if below_dollar < ONE_DOLLAR:
         return below_dollar
     return price.quantize(PENNY, rounding=ROUND_CEILING)
+
+
+def round_down_to_increment(price: Decimal) -> Decimal:
+    """The highest valid order price at or below `price`: $0.01 from $1.00, $0.0001 below."""
+    on_cent = price.quantize(PENNY, rounding=ROUND_FLOOR)
+    if on_cent >= ONE_DOLLAR:
+        return on_cent
+    return price.quantize(SUB_PENNY, rounding=ROUND_FLOOR)
 
 
 def require_order_price(name: str, value: object) -> None:

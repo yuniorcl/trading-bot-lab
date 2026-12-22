@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from trading_bot_lab.backtest.cli import FEED, load_settings
 from trading_bot_lab.backtest.manifest import RunManifest, build_manifest
 from trading_bot_lab.backtest.metrics import Metrics, compute_metrics, entry_stats
+from trading_bot_lab.backtest.premarket import premarket_reasons
 from trading_bot_lab.backtest.report import csv_contents, write_report
 from trading_bot_lab.backtest.runner import BacktestResult, BacktestSettings, run_backtest
 from trading_bot_lab.backtest.trades import TradeBook, trades_of
@@ -74,6 +75,7 @@ class LabParameters:
     entry_end: time
     time_exit: time
     target_r: tuple[Decimal, ...]
+    premarket: bool = False  # ADR-014: simulate 04:00-09:30 ET with premarket execution
 
     @classmethod
     def from_config(cls, config: LowerHighShortConfig) -> "LabParameters":
@@ -87,6 +89,7 @@ class LabParameters:
             entry_end=config.entry_window.end_et,
             time_exit=config.exits.time_exit_et,
             target_r=tuple(target.r_multiple for target in config.exits.targets),
+            premarket=config.premarket,
         )
 
 
@@ -144,6 +147,7 @@ def apply(config: LowerHighShortConfig, parameters: LabParameters) -> LowerHighS
         max_price=parameters.max_price,
         below_vwap=parameters.below_vwap,
     )
+    data["premarket"] = parameters.premarket
     data["entry_window"].update(start_et=parameters.entry_start, end_et=parameters.entry_end)
     data["exits"]["time_exit_et"] = parameters.time_exit
     for target, r_multiple in zip(data["exits"]["targets"], parameters.target_r, strict=True):
@@ -169,7 +173,9 @@ def run_lab(
     config = apply(load_lower_high_short_config(strategy_path), parameters)
     strategy_config = config.model_dump(mode="json")
     run_id = f"lab-{symbol}-{day.isoformat()}-{_short_hash(strategy_config)}"
-    lab_config, settings = load_settings(run_id=run_id, config_dir=config_dir)
+    lab_config, settings = load_settings(
+        run_id=run_id, config_dir=config_dir, premarket=config.premarket
+    )
     loaded = load_bars(store, symbol=symbol, timeframe=Timeframe.ONE_MINUTE, feed=FEED,
                        first_day=day, last_day=day, calendar=session_calendar)  # fmt: skip
     bars = loaded.bars
@@ -190,7 +196,7 @@ def run_lab(
         dataset_fingerprint=loaded.fingerprint,
         code_commit=commit,
         strategy_config=strategy_config,
-        extra_reasons=(LAB_UNIVERSE_REASON,),
+        extra_reasons=(LAB_UNIVERSE_REASON, *premarket_reasons(settings.premarket)),
     )
     files = csv_contents(book=book, result=result, initial_equity=settings.initial_equity)
     return LabRun(

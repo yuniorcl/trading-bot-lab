@@ -90,5 +90,13 @@ Atención a causalidad: señal a cierre → elegible próxima observación; nunc
 ## Costes
 Comisión por lado, ECN/tasas, spread, slippage y locate/borrow son entradas configurables. Coste desconocido no equivale a cero: escenario exploratorio explícitamente marcado, resultados de sensibilidad base/conservador/estrés. Tratar locates como disponibilidad y coste por ticker/día/cantidad, no solo tasa constante; cargos de locates pueden ocurrir sin fill. No inventar tarifas Zimtra/Sage. Registrar costes por ejecución y por sesión sin duplicar spread/slippage en fill y coste explícito.
 
+## Premarket (ADR-014, change `premarket-session`)
+Solo para estrategias con `premarket: true` y solo en backtest y Laboratorio. Las hipótesis están en el bloque `premarket` de `config/backtest.yaml`; si alguna es `null`, la ejecución se bloquea.
+- **Velas:** de 04:00 a 09:30 ET. El día empieza a las 04:00, y el VWAP y los límites diarios cuentan las dos sesiones. After-hours, nunca.
+- **Órdenes:** a mercado se convierte en limitada al cierre de la vela ± `marketable_limit_offset_bps` (por defecto 50, redondeado al tick válido). Una entrada que no se llena en la vela siguiente se cancela; si se llenó en parte, la parte llena se queda.
+- **Stop mental:** no hay orden stop. Si una vela toca el stop, desde la siguiente trabaja una limitada de cierre, que se reajusta cada vela al último cierre hasta salir. La pérdida puede pasar de 1R. En la primera vela regular se pone el STOP nativo; si el stop ya había saltado, se cierra a mercado.
+- **Costes:** spread 80 bps y slippage 20 bps (el doble que en regular), con participación máxima del 5 % del volumen de la vela.
+- **Trazabilidad:** el manifiesto añade `premarket execution is a hypothesis`, y `metrics.json` separa por sesión (`by_session`).
+
 ## DAS SIM (futuro)
 Solicitar autorización de API, confirmar compatibilidad simultánea manual/API, permisos, stops PM, locates, SSR, recover/reconcile, límites, rutas y cuotas. No prometer equivalencia con Alpaca. No implementar live ni utilizar credenciales reales; crear ADR separado para cualquier ampliación.

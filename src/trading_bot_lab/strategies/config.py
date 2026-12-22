@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from trading_bot_lab.config import ConfigError
 from trading_bot_lab.config.models import PositiveMoney
+from trading_bot_lab.market_data.calendar import PREMARKET_START_ET, REGULAR_OPEN_ET
 
 
 class _Model(BaseModel):
@@ -59,6 +60,7 @@ class LowerHighShortConfig(_Model):
     mode: Literal["SYSTEMATIC"]
     side: Literal["SHORT"]
     timeframe: Literal["1m"]
+    premarket: bool = False  # ADR-014: opt in to 04:00-09:30 ET bars and execution
     universe: Universe
     filters: Filters
     rule_parameters: RuleParameters
@@ -69,6 +71,12 @@ class LowerHighShortConfig(_Model):
     def _coherent(self) -> Self:
         if self.filters.min_price >= self.filters.max_price:
             raise ValueError("filters.min_price must be below filters.max_price")
+        earliest = PREMARKET_START_ET if self.premarket else REGULAR_OPEN_ET
+        if self.entry_window.start_et < earliest:
+            raise ValueError(
+                f"entry_window.start_et must be at or after {earliest:%H:%M} ET "
+                f"with premarket {'on' if self.premarket else 'off'}"
+            )
         if self.entry_window.start_et >= self.entry_window.end_et:
             raise ValueError("entry_window.start_et must be earlier than end_et")
         if self.exits.time_exit_et <= self.entry_window.end_et:
