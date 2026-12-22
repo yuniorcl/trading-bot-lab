@@ -73,7 +73,8 @@ Bars outside the regular session SHALL be skipped and counted. On a new session 
 - one equity point per processed bar (time, realized net total and unrealized P&L at the close);
 - the final snapshot;
 - the count of skipped bars;
-- the count of entries the strategy proposed.
+- the count of entries proposed (by the strategy or manually);
+- the time each terminal order ended: the bar close of its last fill, or the virtual time of its cancellation or expiry.
 
 Running the same inputs twice SHALL give equal results.
 
@@ -84,6 +85,10 @@ Running the same inputs twice SHALL give equal results.
 #### Scenario: Proposals are counted
 - **WHEN** the strategy proposes one entry and risk allows it
 - **THEN** the result counts 1 proposed entry and the run has 1 entry order
+
+#### Scenario: End times
+- **WHEN** an entry fills on the bar closing at 14:32 UTC and its stop is replaced at 14:33 UTC
+- **THEN** the entry ended at 14:32 and the stop at 14:33
 
 ### Requirement: The per-bar loop is a steppable session
 The runner's loop SHALL be exposed as a `BacktestSession` with:

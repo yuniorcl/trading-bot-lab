@@ -64,6 +64,14 @@ Funciona sin red y en interactivo. Usa el mismo motor que `make backtest` y, ent
 - Cada vista empieza con `SIMULACIÓN` y muestra la vela actual, el VWAP, las posiciones, las órdenes vivas, el P&L y lo ocurrido desde la vista anterior (decisiones de riesgo y fills).
 - `BOT=off` desactiva el bot y deja solo las entradas manuales.
 
+## Dashboard (`make ui`)
+`make ui` arranca la aplicación web de solo lectura en http://localhost:8501 (se para con Ctrl+C). Lee `reports/backtests/`, `reports/replays/` y `data/store`, y tiene tres páginas:
+- **Ejecuciones:** la lista de ejecuciones con sus métricas, si están certificadas y por qué no. Las incompletas aparecen con el motivo.
+- **Ejecución:** las métricas y el gráfico de 1m o 5m de cada símbolo y día operado, con el VWAP, las entradas del bot y las manuales, los fills, los stops y los objetivos, más la equity, los trades y el manifiesto.
+- **Comparar:** varias ejecuciones lado a lado, con los campos del manifiesto en que difieren.
+
+No lanza ejecuciones ni envía órdenes, y todas las páginas llevan el banner SIMULACIÓN. Desde este change los informes incluyen `orders.csv`, con el momento en que terminó cada orden. Los informes antiguos se abren mostrando solo los fills.
+
 ## TradingView
 Usar Pine Script y Strategy Tester para hipótesis técnicas, Bar Replay para revisar ejemplos. Registrar símbolo/fecha, feed, timeframe, sesión, settings, comisiones, indicadores y versión Pine. Comparar señales con Python con barras equivalentes; explicar diferencias de VWAP, timezone, volumen, fills. No depender de webhooks ni de exportación masiva. Verificar plan y capacidades reales si se plantea una integración.
 

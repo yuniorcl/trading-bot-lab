@@ -24,6 +24,25 @@ services:
     <<: *lab
     env_file: .env
 
+  # Read-only dashboard (dashboard-readonly D6): published only on the host's localhost,
+  # code, reports and store mounted read-only, no .env, Streamlit usage statistics off.
+  ui:
+    <<: *lab
+    volumes:
+      - .:/app:ro
+      - venv:/opt/venv
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      LAB_REPORTS: reports
+      LAB_STORE: data/store
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: >-
+      uv run --no-sync streamlit run src/trading_bot_lab/dashboard/app.py
+      --server.address 0.0.0.0 --server.port 8501 --server.headless true
+      --browser.gatherUsageStats false --server.fileWatcherType none
+      --client.toolbarMode minimal
+
 volumes:
   venv:
   uv-cache:
