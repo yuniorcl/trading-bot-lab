@@ -16,6 +16,7 @@ NEW_YORK = ZoneInfo("America/New_York")
 EXCHANGE = "XNYS"
 CALENDAR_START = date(2018, 1, 1)
 PREMARKET_START_ET = time(4, 0)
+REGULAR_OPEN_ET = time(9, 30)
 AFTER_HOURS_END_ET = time(20, 0)
 
 

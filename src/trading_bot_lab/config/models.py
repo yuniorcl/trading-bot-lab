@@ -155,6 +155,15 @@ class CostAssumptions(_ConfigModel):
     max_volume_participation_pct: Annotated[Money, Field(gt=0, le=100)] | None
 
 
+class PremarketAssumptions(_ConfigModel):
+    """Execution hypotheses for 04:00-09:30 ET (ADR-014); None means unknown."""
+
+    spread_estimate_bps: NonNegativeMoney | None
+    adverse_slippage_bps: NonNegativeMoney | None
+    max_volume_participation_pct: Annotated[Money, Field(gt=0, le=100)] | None
+    marketable_limit_offset_bps: NonNegativeMoney | None
+
+
 class ShortAssumptions(_ConfigModel):
     availability_source: str | None
     assume_unlimited_locates: bool
@@ -186,6 +195,7 @@ class BacktestConfig(_ConfigModel):
     allow_missing_costs_for_certification: bool
     exploratory_scenarios_enabled: bool
     costs: CostAssumptions
+    premarket: PremarketAssumptions
     short: ShortAssumptions
     validation: ValidationTargets
 

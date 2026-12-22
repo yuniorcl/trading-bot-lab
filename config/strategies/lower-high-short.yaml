@@ -5,6 +5,7 @@ enabled: false
 mode: SYSTEMATIC
 side: SHORT
 timeframe: 1m
+premarket: false   # ADR-014: true processes 04:00-09:30 ET bars with premarket execution
 # Universe: the user's point-in-time watchlist. The strategy does not compute gap or float;
 # these are the criteria the watchlist selection must follow (approved 2026-12-22).
 universe:

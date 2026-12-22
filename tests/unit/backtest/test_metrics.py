@@ -109,3 +109,21 @@ def test_should_break_down_by_direction_symbol_and_day() -> None:
     }
     assert {k: b.winners for k, b in metrics.by_symbol.items()} == {"ABCD": 0, "CSBR": 2}
     assert list(metrics.by_day) == ["2026-12-18", "2026-12-21"]
+
+
+def test_should_break_down_by_session_of_the_entry() -> None:
+    premarket = replace(_trade("12"), entered_at=SESSION_OPEN - timedelta(minutes=80))  # 08:10 ET
+    regular = replace(_trade("-4"), entered_at=SESSION_OPEN + timedelta(minutes=30))  # 10:00 ET
+
+    metrics = compute_metrics((premarket, regular), equity=(), initial_equity=Decimal(3000))
+
+    assert {k: (b.trades, b.net) for k, b in metrics.by_session.items()} == {
+        "PREMARKET": (1, Decimal(12)),
+        "REGULAR": (1, Decimal(-4)),
+    }
+
+
+def test_should_report_only_the_regular_session_when_no_trade_entered_in_premarket() -> None:
+    metrics = compute_metrics((_trade("5"),), equity=(), initial_equity=Decimal(3000))
+
+    assert list(metrics.by_session) == ["REGULAR"]

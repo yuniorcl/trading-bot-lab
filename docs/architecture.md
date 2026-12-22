@@ -73,7 +73,7 @@ MarketBar(symbol, open_at, close_at, available_at, OHLCV, feed); Quote(bid, ask,
   - Los costes explícitos (comisión, tasas, locate) van en `Fill.commission`.
   - Nunca se usan velas anteriores al envío de la orden.
 - `backtest/strategy.py`: el contrato `Strategy`. La estrategia recibe la vela cerrada y solo el historial ya conocido de ese símbolo, y devuelve `EntryProposal`. Los ids y las horas los pone el runner.
-- `backtest/runner.py`: `run_backtest()` recorre las velas de la sesión regular en orden `(available_at, símbolo)`. En cada vela, siempre en este orden:
+- `backtest/runner.py`: `run_backtest()` recorre las velas de la sesión regular, y también las de premarket si la estrategia lo pide (ADR-014), en orden `(available_at, símbolo)`. En premarket, `backtest/premarket.py` traduce las órdenes a mercado en limitadas ejecutables, el stop es mental y los costes y el volumen son los de premarket. En cada vela, siempre en este orden:
   1. reloj y sesión (al cambiar de día caducan las órdenes DAY);
   2. fills, con el stop adjunto evaluado en la misma vela de la entrada;
   3. valoración al extremo adverso y bloqueo diario;

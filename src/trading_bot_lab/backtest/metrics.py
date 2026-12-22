@@ -10,7 +10,7 @@ from decimal import Decimal
 from trading_bot_lab.backtest.runner import BacktestResult, EquityPoint
 from trading_bot_lab.backtest.trades import ClosedTrade, ratio
 from trading_bot_lab.domain.trading import Purpose
-from trading_bot_lab.market_data.calendar import NEW_YORK
+from trading_bot_lab.market_data.calendar import NEW_YORK, REGULAR_OPEN_ET
 
 ZERO = Decimal(0)
 HUNDRED = Decimal(100)
@@ -57,6 +57,7 @@ class Metrics:
     by_direction: dict[str, Breakdown]
     by_symbol: dict[str, Breakdown]
     by_day: dict[str, Breakdown]
+    by_session: dict[str, Breakdown]
 
 
 def entry_stats(result: BacktestResult) -> EntryStats:
@@ -107,6 +108,14 @@ def compute_metrics(
         by_direction=_breakdown(closed, lambda t: t.direction.value),
         by_symbol=_breakdown(closed, lambda t: t.symbol),
         by_day=_breakdown(closed, lambda t: t.entered_at.astimezone(NEW_YORK).date().isoformat()),
+        by_session=_breakdown(closed, _session_of_entry),
+    )
+
+
+def _session_of_entry(trade: ClosedTrade) -> str:
+    """PREMARKET before 09:30 ET, REGULAR otherwise (only these two are simulated, ADR-014)."""
+    return (
+        "PREMARKET" if trade.entered_at.astimezone(NEW_YORK).time() < REGULAR_OPEN_ET else "REGULAR"
     )
 
 

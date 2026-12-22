@@ -28,11 +28,14 @@ def _watchlist(tmp_path: Path, *rows: str, name: str = "watchlist.csv") -> Path:
     return path
 
 
-def _run(tmp_path: Path, watchlist: Path, run_id: str = "smoke") -> int:
+STRATEGY = REPOSITORY / "config/strategies/lower-high-short.yaml"
+
+
+def _run(tmp_path: Path, watchlist: Path, run_id: str = "smoke", strategy: Path = STRATEGY) -> int:
     return main([
         "--run-id", run_id,
         "--watchlist", str(watchlist),
-        "--strategy", str(REPOSITORY / "config/strategies/lower-high-short.yaml"),
+        "--strategy", str(strategy),
         "--config-dir", str(REPOSITORY / "config"),
         "--store", str(tmp_path / "store" if (tmp_path / "store").exists() else _store(tmp_path)),
         "--out", str(tmp_path / "reports"),
@@ -112,3 +115,59 @@ def test_should_fail_on_an_invalid_watchlist(tmp_path: Path) -> None:
 
     assert _run(tmp_path, hindsight) == 1
     assert not (tmp_path / "reports").exists()
+
+
+def test_should_build_premarket_execution_only_for_a_premarket_strategy() -> None:
+    from decimal import Decimal
+
+    from trading_bot_lab.backtest.cli import load_settings
+
+    _, regular = load_settings(run_id="r", config_dir=REPOSITORY / "config", premarket=False)
+    _, premarket = load_settings(run_id="p", config_dir=REPOSITORY / "config", premarket=True)
+
+    assert regular.premarket is None
+    assert premarket.premarket is not None
+    assert premarket.premarket.participation_pct == Decimal("5")
+
+
+def test_should_refuse_a_premarket_run_when_a_premarket_cost_is_unknown(tmp_path: Path) -> None:
+    import shutil
+
+    import pytest
+    import yaml
+
+    from trading_bot_lab.backtest.cli import BacktestInputError, load_settings
+
+    config = tmp_path / "config"
+    shutil.copytree(REPOSITORY / "config", config)
+    raw = yaml.safe_load((config / "backtest.yaml").read_text())
+    raw["premarket"]["adverse_slippage_bps"] = None
+    (config / "backtest.yaml").write_text(yaml.safe_dump(raw))
+
+    with pytest.raises(BacktestInputError, match=r"premarket\.adverse_slippage_bps"):
+        load_settings(run_id="p", config_dir=config, premarket=True)
+    assert load_settings(run_id="r", config_dir=config, premarket=False)[1].premarket is None
+
+
+def test_should_mark_only_premarket_runs_as_premarket_hypotheses(tmp_path: Path) -> None:
+    import yaml
+
+    raw = yaml.safe_load(STRATEGY.read_text())
+    raw["premarket"] = True
+    premarket_strategy = tmp_path / "premarket.yaml"
+    premarket_strategy.write_text(yaml.safe_dump(raw))
+    watchlist = _watchlist(
+        tmp_path, "2026-12-18,CSBR,2026-12-18T14:00:00Z,manual-scanner,,,,premarket pick"
+    )
+
+    assert _run(tmp_path, watchlist, run_id="rth") == 0
+    assert _run(tmp_path, watchlist, run_id="pm", strategy=premarket_strategy) == 0
+
+    def reasons(run_id: str) -> list[str]:
+        manifest = json.loads((tmp_path / "reports" / run_id / "manifest.json").read_text())
+        return list(manifest["not_certified_reasons"])
+
+    assert "premarket execution is a hypothesis" not in reasons("rth")
+    assert reasons("pm")[-1] == "premarket execution is a hypothesis"
+    metrics = json.loads((tmp_path / "reports" / "rth" / "metrics.json").read_text())
+    assert "PREMARKET" not in metrics["by_session"]  # no closed trade here: empty

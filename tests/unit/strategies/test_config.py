@@ -59,3 +59,38 @@ def test_should_refuse_a_time_exit_before_the_entry_window_ends(tmp_path: Path) 
 
     with pytest.raises(ConfigError, match="time_exit_et"):
         load_lower_high_short_config(path)
+
+
+def test_should_keep_premarket_off_in_the_approved_lower_high_rules() -> None:
+    assert load_lower_high_short_config(REPOSITORY_FILE).premarket is False
+
+
+def test_should_default_premarket_to_off_when_the_field_is_absent(tmp_path: Path) -> None:
+    raw = yaml.safe_load(REPOSITORY_FILE.read_text())
+    raw.pop("premarket", None)
+    path = tmp_path / "strategy.yaml"
+    path.write_text(yaml.safe_dump(raw))
+
+    assert load_lower_high_short_config(path).premarket is False
+
+
+def test_should_refuse_a_premarket_entry_window_when_premarket_is_off(tmp_path: Path) -> None:
+    path = _write(tmp_path, entry_window__start_et="08:00")
+
+    with pytest.raises(ConfigError, match="entry_window"):
+        load_lower_high_short_config(path)
+
+
+def test_should_accept_a_04_00_entry_window_when_premarket_is_on(tmp_path: Path) -> None:
+    path = _write(tmp_path, premarket=True, entry_window__start_et="04:00")
+
+    config = load_lower_high_short_config(path)
+
+    assert (config.premarket, config.entry_window.start_et) == (True, time(4, 0))
+
+
+def test_should_refuse_an_entry_window_before_04_00_when_premarket_is_on(tmp_path: Path) -> None:
+    path = _write(tmp_path, premarket=True, entry_window__start_et="03:30")
+
+    with pytest.raises(ConfigError, match="entry_window"):
+        load_lower_high_short_config(path)

@@ -11,6 +11,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from trading_bot_lab.backtest.fill_model import fill_orders
+from trading_bot_lab.backtest.premarket import PremarketExecution, marketable_limit, to_premarket
 from trading_bot_lab.backtest.strategy import EntryProposal, InvalidProposalError, Strategy
 from trading_bot_lab.domain.market_bar import MarketBar
 from trading_bot_lab.domain.orders import Fill, Order, OrderStatus
@@ -56,6 +57,7 @@ class BacktestSettings:
     costs: CostEstimate | None
     participation_pct: Decimal
     short_availability: ShortAvailability
+    premarket: PremarketExecution | None = None  # None: regular session only (ADR-014)
 
 
 @dataclass(frozen=True, slots=True)
@@ -95,6 +97,7 @@ class _ManagedPlan:
     progress: HybridProgress
     exit_ids: dict[ExitTag, list[str]] = field(default_factory=dict)
     working: dict[ExitTag, str] = field(default_factory=dict)
+    stop_triggered: bool = False  # premarket mental stop reached (premarket-session D5)
 
 
 class ManualEntryError(ValueError):
@@ -128,14 +131,23 @@ class BacktestSession:
         self._history: dict[str, list[MarketBar]] = {}
         self._last_close: dict[str, Decimal] = {}
         self._skipped = 0
+        self._premarket_bar = False
+        self._one_bar_entries: set[str] = set()  # premarket entry limits live one bar (D4)
 
     # --- Loop ---------------------------------------------------------------------------
 
     def process(self, bar: MarketBar) -> bool:
-        """Process one closed bar; False when it is outside the regular session (skipped)."""
-        if self._calendar.session_at(bar.open_at) is not MarketSession.REGULAR:
+        """Process one closed bar; False when it is outside the simulated sessions (skipped).
+
+        Premarket bars are simulated only with premarket enabled (ADR-014); after-hours never."""
+        market_session = self._calendar.session_at(bar.open_at)
+        premarket = (
+            market_session is MarketSession.PREMARKET and self._settings.premarket is not None
+        )
+        if market_session is not MarketSession.REGULAR and not premarket:
             self._skipped += 1
             return False
+        self._premarket_bar = premarket
         self._process(bar)
         return True
 
@@ -220,18 +232,33 @@ class BacktestSession:
             for fill in self._fill_orders(attached, bar):  # stop-first in the entry bar (D3)
                 self._record_fill(ledger, fill)
                 self._fills.append(fill)
+        self._expire_one_bar_entries(ledger, working)
+
+    def _expire_one_bar_entries(self, ledger: ExecutionLedger, tried: Sequence[Order]) -> None:
+        """A premarket entry limit that had its bar is cancelled; a partial fill is kept (D4)."""
+        for order in tried:
+            order_id = order.intent.client_order_id
+            if order_id in self._one_bar_entries:
+                self._one_bar_entries.discard(order_id)
+                if not ledger.order(order_id).is_terminal:
+                    self._end(ledger, order_id, OrderStatus.CANCELLED)
 
     def _fill_orders(self, orders: Sequence[Order], bar: MarketBar) -> tuple[Fill, ...]:
+        premarket = self._settings.premarket if self._premarket_bar else None
         return fill_orders(
             orders,
             bar,
-            costs=self._settings.costs,
-            participation_pct=self._settings.participation_pct,
+            costs=premarket.costs if premarket else self._settings.costs,
+            participation_pct=(
+                premarket.participation_pct if premarket else self._settings.participation_pct
+            ),
         )
 
     def _attach_stop(
         self, ledger: ExecutionLedger, managed: _ManagedPlan, bar: MarketBar
     ) -> Order | None:
+        if self._premarket_bar:  # no stop orders in premarket: the stop is mental (D5)
+            return None
         filled = ledger.order(managed.entry_id).filled_quantity
         desired = _Desired(ExitTag.STOP, OrderType.STOP, filled, managed.plan.stop)
         order_id = self._submit_exit(ledger, managed, desired, at=bar.open_at)
@@ -264,7 +291,7 @@ class BacktestSession:
             managed.progress, decision = step(
                 managed.plan, managed.progress, self._observe(ledger, managed, entry, bar)
             )
-            self._reconcile(ledger, managed, decision)
+            self._reconcile(ledger, managed, decision, bar)
             if managed.progress.status in {PlanStatus.DONE, PlanStatus.HANDED_OFF} or (
                 entry.is_terminal and entry.filled_quantity == 0
             ):
@@ -291,14 +318,15 @@ class BacktestSession:
         )
 
     def _reconcile(
-        self, ledger: ExecutionLedger, managed: _ManagedPlan, decision: ExitDecision
+        self, ledger: ExecutionLedger, managed: _ManagedPlan, decision: ExitDecision, bar: MarketBar
     ) -> None:
         """Keep identical exits, cancel the rest first, then submit what is missing (D4)."""
         desired: dict[ExitTag, _Desired] = {}
         if decision.stop is not None:
-            desired[ExitTag.STOP] = _Desired(
-                ExitTag.STOP, OrderType.STOP, decision.stop.quantity, decision.stop.stop_price
-            )
+            desired[ExitTag.STOP] = self._desired_stop(managed, decision.stop.quantity,
+                                                       decision.stop.stop_price, bar)  # fmt: skip
+            if desired[ExitTag.STOP].quantity == 0:
+                del desired[ExitTag.STOP]
         for exit_order in decision.exits:
             order_type = OrderType.MARKET if exit_order.limit_price is None else OrderType.LIMIT
             desired[exit_order.tag] = _Desired(
@@ -317,6 +345,28 @@ class BacktestSession:
         if decision.stop is not None and ledger.position(managed.plan.symbol) is not None:
             ledger.move_stop(managed.plan.symbol, decision.stop.stop_price)
 
+    def _desired_stop(
+        self, managed: _ManagedPlan, quantity: int, stop: Decimal, bar: MarketBar
+    ) -> _Desired:
+        """Native STOP in the regular session; a mental stop in premarket (D5).
+
+        Premarket: reaching the stop triggers it for good; while triggered, a marketable LIMIT
+        close at this bar's close works from the next bar. On the open, a triggered stop closes
+        at MARKET. A zero quantity means "no stop order now"."""
+        long = managed.plan.direction is Direction.LONG
+        premarket = self._settings.premarket if self._premarket_bar else None
+        if premarket is not None and not managed.stop_triggered:
+            managed.stop_triggered = bar.low <= stop if long else bar.high >= stop
+        if not managed.stop_triggered:
+            if premarket is not None:
+                return _Desired(ExitTag.STOP, OrderType.STOP, 0, stop)
+            return _Desired(ExitTag.STOP, OrderType.STOP, quantity, stop)
+        if premarket is None:
+            return _Desired(ExitTag.STOP, OrderType.MARKET, quantity, None)
+        side = Side.SELL if long else Side.BUY
+        price = marketable_limit(side, bar.close, premarket.limit_offset_bps)
+        return _Desired(ExitTag.STOP, OrderType.LIMIT, quantity, price)
+
     def _submit_exit(
         self, ledger: ExecutionLedger, managed: _ManagedPlan, wanted: _Desired, *, at: datetime
     ) -> str | None:
@@ -333,6 +383,7 @@ class BacktestSession:
             stop_loss=None,
             origin=Origin.strategy(EXIT_STRATEGY_ID, plan.version),
         )
+        intent = self._for_session(intent)
         assessment = self._evaluate(ledger, intent, reference_price=None, at=at)
         if not assessment.decision.is_allowed:
             return None
@@ -406,6 +457,7 @@ class BacktestSession:
             origin=Origin.manual(),
         )
         now = self._now()
+        intent = self._for_session(intent)
         assessment = self._evaluate(ledger, intent, reference_price=None, at=now)
         if assessment.decision.is_allowed:
             self._submit(ledger, intent, assessment, now)
@@ -461,6 +513,10 @@ class BacktestSession:
             rejection = _rejection(intent, now, reason)
             self._assessments.append(rejection)
             return rejection
+        translated = self._for_session(intent)
+        if translated is not intent:
+            self._one_bar_entries.add(intent.client_order_id)
+            intent = translated
         assessment = self._evaluate(ledger, intent, reference_price=reference_price, at=now)
         if not assessment.decision.is_allowed:
             return assessment
@@ -486,6 +542,13 @@ class BacktestSession:
 
     # --- Shared -------------------------------------------------------------------------
 
+    def _for_session(self, intent: OrderIntent) -> OrderIntent:
+        """The order as it can be sent now: MARKET becomes a marketable LIMIT in premarket."""
+        premarket = self._settings.premarket if self._premarket_bar else None
+        if premarket is None or intent.order_type is not OrderType.MARKET:
+            return intent
+        return to_premarket(intent, self._last_close[intent.symbol], premarket)
+
     def _evaluate(
         self,
         ledger: ExecutionLedger,
@@ -497,7 +560,11 @@ class BacktestSession:
         assessment = self._policy.evaluate(
             intent,
             ledger.snapshot(data_stale=False),
-            costs=self._settings.costs,
+            costs=(
+                self._settings.premarket.costs
+                if self._premarket_bar and self._settings.premarket
+                else self._settings.costs
+            ),
             reference_price=reference_price,
             short_availability=self._settings.short_availability,
             decided_at=at,

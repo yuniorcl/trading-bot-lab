@@ -238,3 +238,35 @@ def test_should_reject_risk_config_when_position_fraction_is_out_of_range(
 
 def test_should_load_position_fraction_when_risk_config_is_valid(config_dir: Path) -> None:
     assert load_lab_config(config_dir).risk.max_position_equity_fraction == Decimal("0.25")
+
+
+def test_should_load_the_premarket_execution_hypotheses() -> None:
+    premarket = load_lab_config(REPOSITORY_CONFIG_DIR).backtest.premarket
+
+    assert premarket.spread_estimate_bps == Decimal("80")
+    assert premarket.adverse_slippage_bps == Decimal("20")
+    assert premarket.max_volume_participation_pct == Decimal("5")
+    assert premarket.marketable_limit_offset_bps == Decimal("50")
+
+
+def test_should_keep_none_when_a_premarket_cost_is_unknown(config_dir: Path) -> None:
+    _set(config_dir, "backtest.yaml", "premarket.adverse_slippage_bps", None)
+
+    assert load_lab_config(config_dir).backtest.premarket.adverse_slippage_bps is None
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("spread_estimate_bps", "-1"),
+        ("marketable_limit_offset_bps", "-1"),
+        ("max_volume_participation_pct", "0"),
+        ("max_volume_participation_pct", "101"),
+    ],
+)
+def test_should_reject_an_invalid_premarket_assumption(
+    config_dir: Path, field: str, value: str
+) -> None:
+    _set(config_dir, "backtest.yaml", f"premarket.{field}", value)
+
+    assert field in str(_load_error(config_dir))

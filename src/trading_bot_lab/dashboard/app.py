@@ -221,6 +221,13 @@ def _parameter_inputs(defaults: LabParameters) -> LabParameters:
     min_price = _price_input(middle, "Precio mínimo", defaults.min_price, "lab-min-price")
     max_price = _price_input(middle, "Precio máximo", defaults.max_price, "lab-max-price")
     below_vwap = middle.checkbox("Solo bajo el VWAP", value=defaults.below_vwap, key="lab-vwap")
+    premarket = right.checkbox(
+        "Premarket (04:00 a 09:30 ET)",
+        value=defaults.premarket,
+        key="lab-premarket",
+        help="Hipótesis de ejecución de premarket (ADR-014): solo limitadas, stop mental, "
+        "más costes. Permite entradas desde las 04:00.",
+    )
     entry_start = _time_input(right, "Entradas desde (ET)", defaults.entry_start, "lab-entry-start")
     entry_end = _time_input(right, "Entradas hasta (ET)", defaults.entry_end, "lab-entry-end")
     time_exit = _time_input(right, "Salida por tiempo (ET)", defaults.time_exit, "lab-time-exit")
@@ -248,6 +255,7 @@ def _parameter_inputs(defaults: LabParameters) -> LabParameters:
         entry_end=entry_end,
         time_exit=time_exit,
         target_r=target_r,
+        premarket=bool(premarket),
     )
 
 
