@@ -18,7 +18,7 @@ from decimal import Decimal
 
 from trading_bot_lab.backtest.strategy import EntryProposal
 from trading_bot_lab.domain.market_bar import MarketBar, Timeframe
-from trading_bot_lab.domain.trading import OrderType, Side
+from trading_bot_lab.domain.trading import OrderType, Side, round_up_to_increment
 from trading_bot_lab.hybrid.plan import BreakevenMode, Target
 from trading_bot_lab.market_data.calendar import NEW_YORK
 from trading_bot_lab.strategies.config import LowerHighShortConfig
@@ -85,7 +85,7 @@ class LowerHighShort:
         if h2 >= h1:
             return None
         support = min(b.low for b in today[first + 1 : second])
-        stop = h2 + rules.stop_offset
+        stop = round_up_to_increment(h2 + rules.stop_offset)
         current = len(today) - 1
         after = today[second + n + 1 : current + 1]
         if not after or any(b.high >= stop for b in after):
