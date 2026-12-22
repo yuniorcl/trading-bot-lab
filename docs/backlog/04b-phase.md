@@ -8,6 +8,8 @@
 | Change | Alcance | Estado |
 |---|---|---|
 | `strategy-lab` | Laboratorio: elegir acción y día, ajustar parámetros, ejecutar, comparar, guardar | ARCHIVED |
+| `premarket-session` | Premarket opt-in 04:00–09:30 ET en backtest y Laboratorio con supuestos conservadores (ADR-014) | PROPOSED |
+| `top-short-strategy` | «Corto en techo», portada de la estrategia v7 de TradingView del usuario; probada con y sin premarket sobre los plays del tutor | PROPOSED |
 | `bulk-day-loader` | Un comando que descarga, convierte y guarda una lista de símbolo-días (red con aprobación) | PROPOSED |
 | `multi-day-lab` | Ejecutar sobre muchos días y ver resultados agregados: win rate, expectancy en R, PF, distribución, por hora, por acción y días sin entrada | PROPOSED |
 | `validation-split` | Ajuste, validación y reserva por fecha (60/20/20), registro de experimentos, estados de la estrategia con evidencia | PROPOSED |
