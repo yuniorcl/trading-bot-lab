@@ -87,11 +87,19 @@ class RunInputs:
 def load_inputs(
     *, run_id: str, watchlist_path: Path, strategy_path: Path, config_dir: Path, store: Path
 ) -> RunInputs:
-    lab = load_lab_config(config_dir)
+    lab, settings = load_settings(run_id=run_id, config_dir=config_dir)
     strategy_config = load_lower_high_short_config(strategy_path)
     calendar = UsEquityCalendar()
     watchlist = load_watchlist(watchlist_path, calendar=calendar)
     bars, fingerprint, missing = _load_universe(watchlist, store, calendar)
+    return RunInputs(
+        lab, strategy_config, watchlist, calendar, bars, fingerprint, missing, settings
+    )
+
+
+def load_settings(*, run_id: str, config_dir: Path) -> tuple[LabConfig, BacktestSettings]:
+    """Risk, cost and backtest settings from `config/`, shared by the CLI and the lab."""
+    lab = load_lab_config(config_dir)
     participation = lab.backtest.costs.max_volume_participation_pct
     if participation is None:
         raise BacktestInputError("costs.max_volume_participation_pct is unknown")
@@ -103,9 +111,7 @@ def load_inputs(
         participation_pct=participation,
         short_availability=short_availability(lab.backtest.short),
     )
-    return RunInputs(
-        lab, strategy_config, watchlist, calendar, bars, fingerprint, missing, settings
-    )
+    return lab, settings
 
 
 def save_report(
@@ -134,6 +140,7 @@ def save_report(
         backtest=inputs.lab.backtest,
         dataset_fingerprint=inputs.fingerprint,
         code_commit=commit,
+        strategy_config=inputs.strategy_config.model_dump(mode="json"),
     )
     write_report(
         out_dir,

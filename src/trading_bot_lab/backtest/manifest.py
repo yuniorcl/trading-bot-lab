@@ -5,6 +5,7 @@ The caller passes the code commit and the dataset fingerprint; nothing here read
 
 import hashlib
 import json
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from trading_bot_lab.config.models import BacktestConfig, RiskConfig
@@ -29,6 +30,7 @@ class RunManifest:
     fill_model: str
     cost_model: str
     calendar: str
+    strategy_config: Mapping[str, object]
     certified: bool
     not_certified_reasons: tuple[str, ...]
 
@@ -42,8 +44,10 @@ def build_manifest(
     backtest: BacktestConfig,
     dataset_fingerprint: str,
     code_commit: str,
+    strategy_config: Mapping[str, object],
+    extra_reasons: Sequence[str] = (),
 ) -> RunManifest:
-    reasons = _not_certified_reasons(backtest)
+    reasons = (*_not_certified_reasons(backtest), *extra_reasons)
     return RunManifest(
         run_id=run_id,
         strategy_id=strategy_id,
@@ -55,6 +59,7 @@ def build_manifest(
         fill_model=FILL_MODEL,
         cost_model=COST_MODEL,
         calendar=CALENDAR,
+        strategy_config=dict(strategy_config),
         certified=not reasons,
         not_certified_reasons=reasons,
     )

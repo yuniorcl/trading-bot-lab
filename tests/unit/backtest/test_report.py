@@ -30,6 +30,7 @@ def _manifest(config: LabConfig) -> RunManifest:
         backtest=config.backtest,
         dataset_fingerprint="abc123",
         code_commit="a16d985",
+        strategy_config={"rule_parameters": {"stop_offset": "0.01"}},
     )
 
 
@@ -44,6 +45,24 @@ def test_should_mark_an_exploratory_run_as_not_certified() -> None:
         "abc123",
         "a16d985",
     )
+
+
+def test_should_record_the_strategy_config_and_extra_reasons() -> None:
+    config = _config()
+    manifest = build_manifest(
+        run_id="run1",
+        strategy_id="scripted",
+        strategy_version="0.1.0",
+        risk=config.risk,
+        backtest=config.backtest,
+        dataset_fingerprint="abc123",
+        code_commit="a16d985",
+        strategy_config={"rule_parameters": {"stop_offset": "0.02"}},
+        extra_reasons=("universe chosen in the lab, not point-in-time",),
+    )
+
+    assert manifest.strategy_config == {"rule_parameters": {"stop_offset": "0.02"}}
+    assert manifest.not_certified_reasons[-1] == "universe chosen in the lab, not point-in-time"
 
 
 def test_should_change_the_config_hash_when_a_cost_changes() -> None:

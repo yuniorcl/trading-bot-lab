@@ -30,7 +30,7 @@ Auditoría: run_id, correlation_id, order ID, versión estrategia/config, evento
 ## Dashboard (fase 4)
 El servicio `ui` de `compose.yaml` cumple estas condiciones:
 - publica el puerto solo en `127.0.0.1:8501` del host;
-- monta el código, los informes y el store en solo lectura;
+- monta el código, los informes y el store en solo lectura, salvo `reports/lab`, donde el laboratorio guarda ejecuciones al pulsar Guardar (ADR-012);
 - no recibe `.env`;
 - desactiva la telemetría de Streamlit (`browser.gatherUsageStats false`) y el botón de publicar en la nube.
 

@@ -56,10 +56,7 @@ def write_report(
     contents = {
         "manifest.json": _json(manifest),
         "metrics.json": _json(metrics),
-        "trades.csv": _csv(TRADE_HEADER, _trade_rows(book)),
-        "fills.csv": _csv(FILL_HEADER, _fill_rows(result)),
-        "orders.csv": _csv(ORDER_HEADER, _order_rows(result)),
-        "equity.csv": _csv(EQUITY_HEADER, _equity_rows(result, initial_equity)),
+        **csv_contents(book=book, result=result, initial_equity=initial_equity),
         "summary.md": _summary(manifest, metrics, book),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -69,6 +66,18 @@ def write_report(
     for name in REPORT_FILES:
         with (out_dir / name).open("x", encoding="utf-8", newline="") as handle:
             handle.write(contents[name])
+
+
+def csv_contents(
+    *, book: TradeBook, result: BacktestResult, initial_equity: Decimal
+) -> dict[str, str]:
+    """The CSV files of a run, as text: what is saved, and what the lab shows before saving."""
+    return {
+        "trades.csv": _csv(TRADE_HEADER, _trade_rows(book)),
+        "fills.csv": _csv(FILL_HEADER, _fill_rows(result)),
+        "orders.csv": _csv(ORDER_HEADER, _order_rows(result)),
+        "equity.csv": _csv(EQUITY_HEADER, _equity_rows(result, initial_equity)),
+    }
 
 
 def _trade_rows(book: TradeBook) -> Iterable[Sequence[object]]:

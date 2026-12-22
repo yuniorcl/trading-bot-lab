@@ -11,6 +11,7 @@ Estimación provisional: 8–10 semanas a tiempo parcial para el laboratorio mí
 | 2 | 2–3 | Dominio puro: modelos, reloj virtual, estrategia, sizing de riesgo, ledger en memoria con fills simulados | 0, 1 |
 | 3 | 3–4 | Backtest: modelo fill/coste, runner, métricas, RunManifest, reporte; primera hipótesis | 1, 2 |
 | 4 | 5 | Replay (CLI primero) + Streamlit mínimo de solo lectura | 3 |
+| 4b | — | Laboratorio en la UI (ADR-012): `strategy-lab` (elegir acción y día, ajustar parámetros, ejecutar, comparar, guardar) y `visual-replay` (gráfico vela a vela con entradas manuales simuladas) | 4 |
 | 5 | 5–6 | Hardening pre-Paper: worker, SQLite, idempotencia, reconciliación, E-stop, recovery | 2, 3, 4 |
 | 6 | 6–7 | Alpaca Paper seguro | 5; aprobación de cuenta |
 | 7 | 7–8 | Manual/híbrido robusto y handoff | 5, 6 |
