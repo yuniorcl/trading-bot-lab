@@ -8,7 +8,7 @@ Fecha: 2026-12-22. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 | 2 | PASS — cerrada 2026-12-21 | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS); `simulated-execution-ledger` archivado (PASS); `hybrid-risk-manager-rule` archivado (PASS) |
 | 3 | PASS — cerrada 2026-12-22 | `cost-model` archivado (PASS); `fill-model` archivado (PASS); `backtest-runner` archivado (PASS); `backtest-metrics-report` archivado (PASS); `first-strategy-hypothesis` archivado (PASS) |
 | 4 | PASS — cerrada 2026-12-22 | `market-replay` archivado (PASS); `dashboard-readonly` archivado (PASS) |
-| 4b | IN_PROGRESS | ADR-012 aceptado; `strategy-lab` implementado (PASS, pendiente verify/archive); `visual-replay` pendiente |
+| 4b | IN_PROGRESS | ADR-012 aceptado; `strategy-lab` archivado (PASS); `visual-replay` pendiente |
 | 5–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
 | Broker | OUT_OF_SCOPE | Independencia del broker; se elige tras validar (ADR-011) |
 | Live | PROHIBIDO | No implementado |
