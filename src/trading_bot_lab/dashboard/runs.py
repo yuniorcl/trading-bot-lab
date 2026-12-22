@@ -4,6 +4,7 @@ A folder that cannot be trusted is listed as INCOMPLETE with the reason, never w
 """
 
 import csv
+import io
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -14,7 +15,7 @@ from pathlib import Path
 
 from trading_bot_lab.market_data.calendar import NEW_YORK
 
-RUN_KINDS = ("backtests", "replays")
+RUN_KINDS = ("backtests", "replays", "lab")
 REQUIRED = ("manifest.json", "metrics.json")
 
 
@@ -150,9 +151,9 @@ def load_run(path: Path, kind: str = "backtests") -> RunDetail:
         summary=summary,
         metrics=_json(path / "metrics.json"),
         trades=tuple(_csv(path / "trades.csv", dict)),
-        fills=tuple(_csv(path / "fills.csv", _fill)),
-        orders=tuple(_csv(orders_path, _order)) if orders_path.is_file() else None,
-        equity=tuple(_csv(path / "equity.csv", _equity)),
+        fills=tuple(_csv(path / "fills.csv", fill_record)),
+        orders=tuple(_csv(orders_path, order_record)) if orders_path.is_file() else None,
+        equity=tuple(_csv(path / "equity.csv", equity_record)),
     )
 
 
@@ -179,14 +180,17 @@ def _json(path: Path) -> dict[str, object]:
 def _csv[RowT](path: Path, parse: Callable[[dict[str, str]], RowT]) -> list[RowT]:
     if not path.is_file():
         return []
-    with path.open(encoding="utf-8", newline="") as handle:
-        try:
-            return [parse(row) for row in csv.DictReader(handle)]
-        except (KeyError, ValueError, InvalidOperation) as error:
-            raise ReportFileError(f"{path.name}: {error}") from error
+    return parse_csv(path.name, path.read_text(encoding="utf-8"), parse)
 
 
-def _fill(row: dict[str, str]) -> FillRow:
+def parse_csv[RowT](name: str, text: str, parse: Callable[[dict[str, str]], RowT]) -> list[RowT]:
+    try:
+        return [parse(row) for row in csv.DictReader(io.StringIO(text, newline=""))]
+    except (KeyError, ValueError, InvalidOperation) as error:
+        raise ReportFileError(f"{name}: {error}") from error
+
+
+def fill_record(row: dict[str, str]) -> FillRow:
     return FillRow(
         fill_id=row["fill_id"],
         client_order_id=row["client_order_id"],
@@ -199,7 +203,7 @@ def _fill(row: dict[str, str]) -> FillRow:
     )
 
 
-def _order(row: dict[str, str]) -> OrderRow:
+def order_record(row: dict[str, str]) -> OrderRow:
     return OrderRow(
         client_order_id=row["client_order_id"],
         symbol=row["symbol"],
@@ -219,7 +223,7 @@ def _order(row: dict[str, str]) -> OrderRow:
     )
 
 
-def _equity(row: dict[str, str]) -> EquityRow:
+def equity_record(row: dict[str, str]) -> EquityRow:
     return EquityRow(
         at=datetime.fromisoformat(row["at"]),
         realized_net=Decimal(row["realized_net"]),

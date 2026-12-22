@@ -49,6 +49,14 @@ def test_should_list_replays_too(tmp_path: Path) -> None:
     assert (listed.kind, listed.run_id) == ("replays", "practice")
 
 
+def test_should_list_saved_lab_runs(tmp_path: Path) -> None:
+    write_run(tmp_path, "tuned", kind="lab")
+
+    (listed,) = list_runs(tmp_path / "reports")
+
+    assert (listed.kind, listed.run_id) == ("lab", "tuned")
+
+
 def test_should_list_nothing_when_there_are_no_reports(tmp_path: Path) -> None:
     assert list_runs(tmp_path / "missing") == ()
 

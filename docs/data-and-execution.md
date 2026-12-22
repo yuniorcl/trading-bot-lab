@@ -70,7 +70,9 @@ Funciona sin red y en interactivo. Usa el mismo motor que `make backtest` y, ent
 - **Ejecución:** las métricas y el gráfico de 1m o 5m de cada símbolo y día operado, con el VWAP, las entradas del bot y las manuales, los fills, los stops y los objetivos, más la equity, los trades y el manifiesto.
 - **Comparar:** varias ejecuciones lado a lado, con los campos del manifiesto en que difieren.
 
-No lanza ejecuciones ni envía órdenes, y todas las páginas llevan el banner SIMULACIÓN. Desde este change los informes incluyen `orders.csv`, con el momento en que terminó cada orden. Los informes antiguos se abren mostrando solo los fills.
+- **Laboratorio** (ADR-012): eliges acción y día de los guardados (cada día muestra sus velas, por ejemplo 382/390), ajustas los parámetros de Lower High y pulsas **Ejecutar**. Ves el gráfico con la entrada, el stop, los objetivos y la salida, los trades y las métricas. Al volver a ejecutar, la comparación dice qué cambió. **Guardar** escribe el informe en `reports/lab/`. El universo elegido a mano no es point-in-time: la ejecución queda no certificada.
+
+No envía órdenes ni descarga datos, y todas las páginas llevan el banner SIMULACIÓN. Para tener días nuevos: `make fetch-bars`, `make convert-bars` y `make store-bars`. Desde este change los informes incluyen `orders.csv`, con el momento en que terminó cada orden. Los informes antiguos se abren mostrando solo los fills.
 
 ## TradingView
 Usar Pine Script y Strategy Tester para hipótesis técnicas, Bar Replay para revisar ejemplos. Registrar símbolo/fecha, feed, timeframe, sesión, settings, comisiones, indicadores y versión Pine. Comparar señales con Python con barras equivalentes; explicar diferencias de VWAP, timezone, volumen, fills. No depender de webhooks ni de exportación masiva. Verificar plan y capacidades reales si se plantea una integración.

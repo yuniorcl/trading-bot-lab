@@ -92,6 +92,7 @@ MarketBar(symbol, open_at, close_at, available_at, OHLCV, feed); Quote(bid, ask,
   - `runs.py` lee las carpetas de informes y marca como INCOMPLETA la que no se puede leer.
   - `charts.py` construye los gráficos con Plotly: velas, VWAP, entradas por origen, fills, stops y objetivos, y la equity.
   - `app.py` es la capa de Streamlit, sin lógica.
+  - `lab.py` es el laboratorio (ADR-012): ejecuta Lower High SHORT sobre un símbolo-día del store con parámetros ajustados, en el propio proceso y con las mismas funciones que `make backtest`. Solo escribe al pulsar Guardar, en `reports/lab/`.
 - `backtest/report.py`: escribe `manifest.json`, `metrics.json`, `trades.csv`, `fills.csv`, `equity.csv` y `summary.md`. Los ficheros son idénticos byte a byte para las mismas entradas y nunca se sobrescriben.
 
 - El detalle está en los specs `trading-intents`, `order-lifecycle`, `virtual-clock`, `risk-sizing`, `daily-loss-guard`, `position-accounting`, `execution-ledger` `hybrid-exit-rule`, `cost-model`, `fill-model`, `backtest-runner`, `backtest-metrics-report`, `first-strategy-hypothesis`, `market-replay` y `dashboard-readonly`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.

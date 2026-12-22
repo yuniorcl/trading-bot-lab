@@ -63,7 +63,8 @@ replay: ## Replay bar by bar, interactive (no network): make replay WATCHLIST=da
 		--bot "$(or $(BOT),on)" --store "$(or $(STORE),data/store)" --out "$(or $(OUT),reports/replays)" --commit "$$(git rev-parse --short HEAD)$$(git diff --quiet HEAD || echo -dirty)"
 
 ui: ## Read-only dashboard on http://localhost:8501 (Ctrl+C to stop)
-	$(COMPOSE) up ui
+	mkdir -p reports/lab
+	LAB_COMMIT="$$(git rev-parse --short HEAD)$$(git diff --quiet HEAD || echo -dirty)" $(COMPOSE) up ui
 
 shell: ## Interactive shell in the dev container
 	$(ONLINE) bash

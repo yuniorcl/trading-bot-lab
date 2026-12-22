@@ -13,3 +13,7 @@ Formato: fecha — patrón que falló — regla que lo previene.
 - Patrón: ante un comentario del usuario sobre ZIMTRA, redacté un ADR que fijaba ese broker y su API de pago, en lugar de releer el objetivo de `docs/requirements.md` (independencia del broker) y el paquete GPT.
 - Regla: antes de proponer integraciones o proveedores, contrastar con `docs/requirements.md` y los ADR. En esta etapa no se proponen servicios de pago. El broker se elige solo tras validar estrategias, con un ADR comparativo.
 
+
+## 2026-12-22 — Roadmap que escondía lo que el usuario quería ver
+- Patrón: ordené las fases para construir motor, costes, informes y una UI de solo lectura, y dejé los controles para la fase 5. Tras cuatro fases el usuario no podía elegir una acción y un día y ver decidir a su estrategia, que era el objetivo de la imagen de arquitectura. Además, la única prueba real fue un día con 13 de 390 velas.
+- Regla: en cada cierre de fase, comprobar con el usuario qué puede **ver y usar** ya, frente a su objetivo. Priorizar el camino más corto hasta que el usuario vea el sistema funcionando con datos reales. No posponer una capacidad tras infraestructura que no la necesita (las simulaciones puras no necesitan el worker). Antes de la primera prueba real, comprobar que los datos están completos.

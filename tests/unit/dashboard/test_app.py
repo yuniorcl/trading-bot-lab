@@ -1,3 +1,4 @@
+from datetime import time
 from pathlib import Path
 
 import pytest
@@ -27,7 +28,7 @@ def _app(page: str) -> AppTest:
     return app
 
 
-@pytest.mark.parametrize("page", ["Ejecuciones", "Ejecución", "Comparar"])
+@pytest.mark.parametrize("page", ["Laboratorio", "Ejecuciones", "Ejecución", "Comparar"])
 def test_should_start_every_page_with_the_simulation_banner(reports: Path, page: str) -> None:
     app = _app(page)
 
@@ -58,3 +59,37 @@ def test_should_compare_runs_and_list_manifest_differences(reports: Path) -> Non
     assert not app.exception
     differences = " ".join(m.value for m in app.markdown)
     assert "Diferencias en el manifiesto:** run_id" in differences  # same data, same config
+
+
+def test_should_run_the_lab_on_a_stored_day_and_show_the_chart(reports: Path) -> None:
+    app = _app("Laboratorio")
+
+    assert any("13/390" in o or "/390" in o for o in app.selectbox[0].options)
+    app.button(key="lab-run").click().run()
+
+    assert not app.exception, app.exception
+    assert len(app.get("plotly_chart")) == 1
+    assert any("no es point-in-time" in w.value or "point-in-time" in w.value for w in app.warning)
+
+
+def test_should_refuse_invalid_parameters_in_the_lab(reports: Path) -> None:
+    app = _app("Laboratorio")
+    app.time_input(key="lab-entry-start").set_value(time(15, 0)).run()
+    app.time_input(key="lab-entry-end").set_value(time(10, 0)).run()
+    app.button(key="lab-run").click().run()
+
+    assert any("entry_window" in e.value for e in app.error)
+    assert len(app.get("plotly_chart")) == 0
+
+
+def test_should_compare_two_lab_runs_and_save_one(reports: Path) -> None:
+    app = _app("Laboratorio")
+    app.button(key="lab-run").click().run()
+    app.number_input(key="lab-stop-offset").set_value(0.05).run()
+    app.button(key="lab-run").click().run()
+
+    assert not app.exception, app.exception
+    changed = " ".join(m.value for m in app.markdown)
+    assert "stop_offset" in changed
+    app.button(key="lab-save").click().run()
+    assert any((reports / "lab").iterdir())
