@@ -8,8 +8,9 @@ Fecha: 2026-12-22. Versión de especificación: 0.2 (OpenSpec + roadmap «backte
 | 2 | PASS — cerrada 2026-12-21 | `domain-core-models` archivado (PASS); `risk-sizing-policy` archivado (PASS); `simulated-execution-ledger` archivado (PASS); `hybrid-risk-manager-rule` archivado (PASS) |
 | 3 | PASS — cerrada 2026-12-22 | `cost-model` archivado (PASS); `fill-model` archivado (PASS); `backtest-runner` archivado (PASS); `backtest-metrics-report` archivado (PASS); `first-strategy-hypothesis` archivado (PASS) |
 | 4 | PASS — cerrada 2026-12-22 | `market-replay` archivado (PASS); `dashboard-readonly` archivado (PASS) |
-| 4b | IN_PROGRESS | ADR-012 aceptado; `strategy-lab` archivado (PASS); `visual-replay` pendiente |
-| 5–8 | PENDING_APPROVAL | Índices en docs/backlog/; sin implementación |
+| 4b | IN_PROGRESS — investigación, solo backtesting (ADR-013) | ADR-012 y ADR-013 aceptados; `strategy-lab` archivado (PASS); siguientes: `bulk-day-loader`, `multi-day-lab`, `validation-split`, `short-realism`, `visual-replay` |
+| 5–7 | PAUSED (ADR-013) | Sin implementación; se reanudan con una estrategia validada fuera de muestra y un ADR nuevo |
+| 8 | PENDING_APPROVAL | Walk-forward adelantado a 4b; Paper longitudinal ligado a la fase 6 |
 | Broker | OUT_OF_SCOPE | Independencia del broker; se elige tras validar (ADR-011) |
 | Live | PROHIBIDO | No implementado |
 
@@ -58,3 +59,4 @@ Registro de sesión: al cerrar cada change, añadir fecha, change, commit, coman
 - 2026-12-22 — Change `dashboard-readonly`. Con aprobación del usuario se instalan en el contenedor streamlit 1.69.0 y plotly 7.2.0 (`make lock` y `make sync`, con red). `make check`: 869 passed; 7/7 mutaciones detectadas. `make ui` comprobado en el navegador (localhost:8501, puerto solo en 127.0.0.1). PASS.
 - 2026-12-22 — Fase 4 cerrada como PASS con aprobación del usuario. En `main` (`ef3c24a`): ruff OK, mypy strict OK, 869 passed, 27/27 specs. Pendientes heredados en `docs/backlog/04-phase.md`. La fase 5 no empieza sin nuevo permiso.
 - 2026-12-22 — ADR-012 aceptado y change `strategy-lab`. Descarga real aprobada por el usuario (`make fetch-bars`): OMSW, BDRX y JUNS del 2026-12-18; WIMI, BNKK y XHG del 2026-12-17. Cobertura regular: 390, 382, 376, 390, 382 y 273 de 390. `make check`: 883 passed. Primera prueba con datos completos: 6 trades, 4 pérdidas en el stop, 1 casi a cero y 1 ganador; neto simulado −43,75 USD. PASS del change (no de la estrategia).
+- 2026-12-22 — ADR-013 aceptado (decisión del usuario): fase de investigación, solo backtesting. Fases 5–7 en pausa y arquitectura abierta a un broker futuro.

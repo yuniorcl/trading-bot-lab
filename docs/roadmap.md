@@ -11,12 +11,14 @@ Estimación provisional: 8–10 semanas a tiempo parcial para el laboratorio mí
 | 2 | 2–3 | Dominio puro: modelos, reloj virtual, estrategia, sizing de riesgo, ledger en memoria con fills simulados | 0, 1 |
 | 3 | 3–4 | Backtest: modelo fill/coste, runner, métricas, RunManifest, reporte; primera hipótesis | 1, 2 |
 | 4 | 5 | Replay (CLI primero) + Streamlit mínimo de solo lectura | 3 |
-| 4b | — | Laboratorio en la UI (ADR-012): `strategy-lab` (elegir acción y día, ajustar parámetros, ejecutar, comparar, guardar) y `visual-replay` (gráfico vela a vela con entradas manuales simuladas) | 4 |
-| 5 | 5–6 | Hardening pre-Paper: worker, SQLite, idempotencia, reconciliación, E-stop, recovery | 2, 3, 4 |
-| 6 | 6–7 | Alpaca Paper seguro | 5; aprobación de cuenta |
-| 7 | 7–8 | Manual/híbrido robusto y handoff | 5, 6 |
-| 8 | 8–10+ | Validación walk-forward, Paper longitudinal y reportes | 3–7 |
+| 4b | — | **Investigación, solo backtesting (ADR-012, ADR-013):** `strategy-lab` (hecho), `bulk-day-loader`, `multi-day-lab`, `validation-split`, `short-realism`, `visual-replay`, nuevas estrategias | 4 |
+| 5 | EN PAUSA (ADR-013) | Hardening pre-Paper: worker, SQLite, idempotencia, reconciliación, E-stop, recovery | 2, 3, 4 |
+| 6 | EN PAUSA (ADR-013) | Alpaca Paper seguro | 5; aprobación de cuenta |
+| 7 | EN PAUSA (ADR-013) | Manual/híbrido robusto y handoff | 5, 6 |
+| 8 | 8–10+ | Validación walk-forward (adelantada a 4b por ADR-013), Paper longitudinal y reportes | 3–7 |
 | Futuro | sin estimar | Evaluar LEAN y DAS SIM | ADR y autorización específica |
+
+**Fase de investigación (ADR-013, ACEPTADO):** ahora solo backtesting. Las fases 5–7 se reanudan cuando una estrategia llegue a `OUT_OF_SAMPLE_REVIEWED` con aprobación del usuario y un ADR nuevo que reabra la conexión.
 
 Independencia del broker (ADR-011, ACEPTADO): nada de pago hasta tener estrategias validadas; el broker final se elige después con un ADR propio, y Paper usa una opción gratuita si hace falta.
 
