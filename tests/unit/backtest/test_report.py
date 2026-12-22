@@ -120,3 +120,26 @@ def test_should_count_entries_proposed_rejected_and_filled() -> None:
     assert (entries.proposed, entries.rejected, entries.filled) == (1, 0, 1)
     assert entries.fill_ratio == Decimal(1)
     assert (len(book.closed), len(book.open)) == (0, 1)
+
+
+def test_should_write_one_order_row_per_order_in_submission_order(tmp_path: Path) -> None:
+    _write(tmp_path)
+
+    rows = (tmp_path / "orders.csv").read_text().splitlines()
+
+    assert rows[0] == (
+        "client_order_id,symbol,purpose,side,order_type,quantity,filled_quantity,limit_price,"
+        "stop_price,stop_loss,status,submitted_at,ended_at,origin,strategy_id"
+    )
+    assert [row.split(",")[2] for row in rows[1:3]] == ["OPEN", "CLOSE"]
+    entry = rows[1].split(",")
+    assert entry[0] == "run1-00001"
+    assert (entry[4], entry[7], entry[9], entry[10], entry[13], entry[14]) == (
+        "LIMIT", "5.00", "4.80", "FILLED", "STRATEGY", "scripted"
+    )  # fmt: skip
+    assert entry[12] == "2026-12-18T14:32:00+00:00"  # filled on the bar closing at 14:32
+    stop = rows[2].split(",")
+    assert (stop[4], stop[8], stop[10], stop[13], stop[14]) == (
+        "STOP", "4.80", "CANCELLED", "STRATEGY", "hybrid-exit"
+    )  # fmt: skip
+    assert stop[12] == "2026-12-18T14:33:00+00:00"  # replaced when TARGET_1 triggered

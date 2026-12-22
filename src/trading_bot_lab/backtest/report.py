@@ -20,6 +20,7 @@ REPORT_FILES = (
     "metrics.json",
     "trades.csv",
     "fills.csv",
+    "orders.csv",
     "equity.csv",
     "summary.md",
 )
@@ -30,6 +31,11 @@ TRADE_HEADER = (
 )  # fmt: skip
 FILL_HEADER = (
     "fill_id", "client_order_id", "symbol", "side", "quantity", "price", "fees", "filled_at"
+)  # fmt: skip
+ORDER_HEADER = (
+    "client_order_id", "symbol", "purpose", "side", "order_type", "quantity", "filled_quantity",
+    "limit_price", "stop_price", "stop_loss", "status", "submitted_at", "ended_at", "origin",
+    "strategy_id",
 )  # fmt: skip
 EQUITY_HEADER = ("at", "realized_net", "unrealized", "equity")
 EXCURSION_NOTE = (
@@ -52,6 +58,7 @@ def write_report(
         "metrics.json": _json(metrics),
         "trades.csv": _csv(TRADE_HEADER, _trade_rows(book)),
         "fills.csv": _csv(FILL_HEADER, _fill_rows(result)),
+        "orders.csv": _csv(ORDER_HEADER, _order_rows(result)),
         "equity.csv": _csv(EQUITY_HEADER, _equity_rows(result, initial_equity)),
         "summary.md": _summary(manifest, metrics, book),
     }
@@ -78,6 +85,15 @@ def _fill_rows(result: BacktestResult) -> Iterable[Sequence[object]]:
     for f in result.fills:
         yield (f.fill_id, f.client_order_id, f.symbol, f.side, f.quantity, f.price,
                f.commission, f.filled_at)  # fmt: skip
+
+
+def _order_rows(result: BacktestResult) -> Iterable[Sequence[object]]:
+    for o in result.orders:
+        i = o.intent
+        yield (o.client_order_id, i.symbol, i.purpose, i.side, i.order_type, o.quantity,
+               o.filled_quantity, i.limit_price, i.stop_price, i.stop_loss, o.status,
+               o.submitted_at, result.ended_at.get(o.client_order_id), i.origin.kind,
+               i.origin.strategy_id)  # fmt: skip
 
 
 def _equity_rows(result: BacktestResult, initial_equity: Decimal) -> Iterable[Sequence[object]]:

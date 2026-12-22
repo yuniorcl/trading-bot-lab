@@ -76,6 +76,8 @@ class BacktestResult:
     final_snapshot: RiskSnapshot
     skipped_bars: int
     entries_proposed: int
+    ended_at: dict[str, datetime] = field(default_factory=dict)
+    """When each terminal order ended (fill, cancel or expiry), by client order id."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +119,7 @@ class BacktestSession:
         self._sequence = 0
         self._signals = 0
         self._proposals = 0
+        self._ended_at: dict[str, datetime] = {}
         self._order_ids: list[str] = []
         self._fills: list[Fill] = []
         self._assessments: list[RiskAssessment] = []
@@ -148,6 +151,7 @@ class BacktestSession:
             final_snapshot=ledger.snapshot(data_stale=False),
             skipped_bars=self._skipped,
             entries_proposed=self._proposals,
+            ended_at=dict(self._ended_at),
         )
 
     def _process(self, bar: MarketBar) -> None:
@@ -177,7 +181,7 @@ class BacktestSession:
         """DAY orders expire; plans of positions still open are suspended (D5)."""
         for order_id in self._order_ids:
             if not ledger.order(order_id).is_terminal:
-                ledger.record_status(order_id, OrderStatus.EXPIRED)
+                self._end(ledger, order_id, OrderStatus.EXPIRED)
         ledger.start_session(day)
         for entry_id, managed in list(self._plans.items()):
             if ledger.position(managed.plan.symbol) is None:
@@ -205,7 +209,7 @@ class BacktestSession:
         fills = self._fill_orders(working, bar)
         attached: list[Order] = []
         for fill in fills:
-            ledger.record_fill(fill)
+            self._record_fill(ledger, fill)
             self._fills.append(fill)
             managed = self._plans.get(fill.client_order_id)
             if managed is not None and ExitTag.STOP not in managed.working:
@@ -214,7 +218,7 @@ class BacktestSession:
                     attached.append(stop)
         if attached:
             for fill in self._fill_orders(attached, bar):  # stop-first in the entry bar (D3)
-                ledger.record_fill(fill)
+                self._record_fill(ledger, fill)
                 self._fills.append(fill)
 
     def _fill_orders(self, orders: Sequence[Order], bar: MarketBar) -> tuple[Fill, ...]:
@@ -255,7 +259,7 @@ class BacktestSession:
                 continue
             entry = ledger.order(entry_id)
             if not entry.is_terminal and now >= managed.plan.exit_by:
-                ledger.record_status(entry_id, OrderStatus.CANCELLED)
+                self._end(ledger, entry_id, OrderStatus.CANCELLED)
                 entry = ledger.order(entry_id)
             managed.progress, decision = step(
                 managed.plan, managed.progress, self._observe(ledger, managed, entry, bar)
@@ -305,7 +309,7 @@ class BacktestSession:
             if order.is_terminal:
                 del managed.working[tag]
             elif tag not in desired or not _matches(order, desired[tag]):
-                ledger.record_status(order_id, OrderStatus.CANCELLED)
+                self._end(ledger, order_id, OrderStatus.CANCELLED)
                 del managed.working[tag]
         for tag, wanted in desired.items():
             if tag not in managed.working:
@@ -387,7 +391,7 @@ class BacktestSession:
                 continue
             for order_id in [entry_id, *managed.working.values()]:
                 if not ledger.order(order_id).is_terminal:
-                    ledger.record_status(order_id, OrderStatus.CANCELLED)
+                    self._end(ledger, order_id, OrderStatus.CANCELLED)
             del self._plans[entry_id]
         intent = OrderIntent(
             client_order_id=self._next_order_id(),
@@ -529,6 +533,15 @@ class BacktestSession:
                 pending_close_quantity=sum(row.quantity for row in snapshot.pending_closes),
             )
         )
+
+    def _end(self, ledger: ExecutionLedger, order_id: str, status: OrderStatus) -> None:
+        ledger.record_status(order_id, status)
+        self._ended_at[order_id] = self._now()
+
+    def _record_fill(self, ledger: ExecutionLedger, fill: Fill) -> None:
+        ledger.record_fill(fill)
+        if ledger.order(fill.client_order_id).is_terminal:
+            self._ended_at[fill.client_order_id] = fill.filled_at
 
     def _next_order_id(self) -> str:
         self._sequence += 1

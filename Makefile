@@ -4,7 +4,7 @@ COMPOSE ?= $(CONTAINER) compose
 ONLINE = $(COMPOSE) run --rm lab
 OFFLINE = $(COMPOSE) run --rm test uv run --no-sync
 
-.PHONY: build lock sync lint format format-check typecheck test check shell import-csv fetch-bars convert-bars store-bars check-watchlist
+.PHONY: build lock sync lint format format-check typecheck test check shell import-csv fetch-bars convert-bars store-bars check-watchlist backtest replay ui
 
 build: ## Build the dev image
 	$(COMPOSE) build lab
@@ -61,6 +61,9 @@ replay: ## Replay bar by bar, interactive (no network): make replay WATCHLIST=da
 	@test -n "$(WATCHLIST)" -a -n "$(STRATEGY)" || (echo "usage: make replay WATCHLIST=<csv> STRATEGY=<yaml> [BOT=on|off]" && exit 1)
 	$(COMPOSE) run --rm -it test uv run --no-sync python -m trading_bot_lab.replay --watchlist "$(WATCHLIST)" --strategy "$(STRATEGY)" \
 		--bot "$(or $(BOT),on)" --store "$(or $(STORE),data/store)" --out "$(or $(OUT),reports/replays)" --commit "$$(git rev-parse --short HEAD)$$(git diff --quiet HEAD || echo -dirty)"
+
+ui: ## Read-only dashboard on http://localhost:8501 (Ctrl+C to stop)
+	$(COMPOSE) up ui
 
 shell: ## Interactive shell in the dev container
 	$(ONLINE) bash

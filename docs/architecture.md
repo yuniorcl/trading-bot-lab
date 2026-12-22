@@ -88,9 +88,13 @@ MarketBar(symbol, open_at, close_at, available_at, OHLCV, feed); Quote(bid, ask,
 - `backtest/cli.py`: `make backtest` une configuración, watchlist, store, runner, métricas e informe.
 - `backtest/session.py`: `BacktestSession` es el bucle por vela del backtest, que se puede avanzar de vela en vela. Además admite entradas manuales (`submit_manual`), cierre a mercado (`flatten`) y estrategia opcional. `backtest/runner.py` es solo un bucle sobre la sesión.
 - `replay/`: el replay vela a vela (`Replay`, con una vista que nunca muestra el futuro) y su CLI interactiva (`ReplayShell`, `make replay`). Usa la misma sesión que el backtest.
+- `dashboard/`: la aplicación web de solo lectura (`make ui`, http://localhost:8501).
+  - `runs.py` lee las carpetas de informes y marca como INCOMPLETA la que no se puede leer.
+  - `charts.py` construye los gráficos con Plotly: velas, VWAP, entradas por origen, fills, stops y objetivos, y la equity.
+  - `app.py` es la capa de Streamlit, sin lógica.
 - `backtest/report.py`: escribe `manifest.json`, `metrics.json`, `trades.csv`, `fills.csv`, `equity.csv` y `summary.md`. Los ficheros son idénticos byte a byte para las mismas entradas y nunca se sobrescriben.
 
-- El detalle está en los specs `trading-intents`, `order-lifecycle`, `virtual-clock`, `risk-sizing`, `daily-loss-guard`, `position-accounting`, `execution-ledger` `hybrid-exit-rule`, `cost-model`, `fill-model`, `backtest-runner`, `backtest-metrics-report`, `first-strategy-hypothesis` y `market-replay`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.
+- El detalle está en los specs `trading-intents`, `order-lifecycle`, `virtual-clock`, `risk-sizing`, `daily-loss-guard`, `position-accounting`, `execution-ledger` `hybrid-exit-rule`, `cost-model`, `fill-model`, `backtest-runner`, `backtest-metrics-report`, `first-strategy-hypothesis`, `market-replay` y `dashboard-readonly`. `Position` y la contabilidad de fills llegan con `simulated-execution-ledger`.
 
 ## Ciclo de órdenes y posiciones
 Intent → RESERVED/REJECTED → SUBMIT_PENDING → ACK/UNKNOWN → PARTIALLY_FILLED → FILLED/CANCELLED/REJECTED/EXPIRED. Cancel/replace pueden competir con fills; aceptar fills tardíos y recalcular posición. UNKNOWN no equivale a cancelada ni permite reintento ciego. Identificador cliente persistido antes de enviar; deduplicar eventos por ID de broker, recuperar tras reinicio con snapshot y comparar reservas. Estado de posición solo se actualiza con fills confirmados o reconciliación auditada. Preparar manejo de parciales, cancelaciones y cruces de cero; rechazar reversión accidental.

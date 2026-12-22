@@ -26,3 +26,12 @@ E-stop persistido: bloquear nuevas entradas, detener estrategias, cancelar entra
 | UI reiniciada | motor independiente, comando idempotente | integración |
 
 Auditoría: run_id, correlation_id, order ID, versión estrategia/config, evento, decisión, razones, timestamps, estado antes/después. Rotación logs, retención y redacción. No registrar credenciales ni identificadores personales innecesarios.
+
+## Dashboard (fase 4)
+El servicio `ui` de `compose.yaml` cumple estas condiciones:
+- publica el puerto solo en `127.0.0.1:8501` del host;
+- monta el código, los informes y el store en solo lectura;
+- no recibe `.env`;
+- desactiva la telemetría de Streamlit (`browser.gatherUsageStats false`) y el botón de publicar en la nube.
+
+Necesita red de contenedor para publicar el puerto, pero no hace llamadas al exterior. Los tests siguen sin red.

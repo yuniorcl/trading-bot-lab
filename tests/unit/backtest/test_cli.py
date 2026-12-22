@@ -49,7 +49,15 @@ def test_should_run_the_strategy_and_write_the_report(tmp_path: Path) -> None:
 
     out = tmp_path / "reports" / "smoke"
     assert sorted(p.name for p in out.iterdir()) == sorted(
-        ["manifest.json", "metrics.json", "trades.csv", "fills.csv", "equity.csv", "summary.md"]
+        [
+            "manifest.json",
+            "metrics.json",
+            "trades.csv",
+            "fills.csv",
+            "orders.csv",
+            "equity.csv",
+            "summary.md",
+        ]
     )
     manifest = json.loads((out / "manifest.json").read_text())
     assert (manifest["strategy_id"], manifest["strategy_version"]) == ("lower_high_short", "0.1.0")
