@@ -2,7 +2,6 @@
 
 ## Purpose
 Load the lab configuration (`settings.yaml`, `risk.yaml`, `backtest.yaml`) into typed, immutable models that fail closed on any invalid input and keep money values exact.
-
 ## Requirements
 ### Requirement: Lab configuration loads into typed immutable models
 The system SHALL load `settings.yaml`, `risk.yaml` and `backtest.yaml` from a given configuration directory into a single immutable `LabConfig` object composed of `Settings`, `RiskConfig` and `BacktestConfig`. Loaded models SHALL NOT be mutable after creation.
@@ -48,4 +47,11 @@ Monetary and ratio values (equity, risk, limits, prices, cost estimates, profit 
 #### Scenario: Unknown cost stays unknown
 - **WHEN** a cost field in `backtest.yaml` is `null`
 - **THEN** the loaded value is `None` and no default is invented
+
+### Requirement: Premarket execution assumptions are validated
+`config/backtest.yaml` SHALL have a `premarket` block with spread, adverse slippage and marketable-limit offset in bps (non-negative decimals), and a volume participation in (0, 100]. A `null` value SHALL be allowed in the file, but SHALL block any run with premarket enabled.
+
+#### Scenario: Unknown premarket cost
+- **WHEN** `premarket.adverse_slippage_bps` is `null` and a strategy with premarket enabled is run
+- **THEN** the run fails before processing bars, naming the field
 
